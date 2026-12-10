@@ -35,6 +35,8 @@ get_header();
             $video = dci_get_meta("video", $prefix, $post->ID);
             $trascrizione = dci_get_meta("trascrizione", $prefix, $post->ID);
 
+            $punti_contatto = dci_get_meta("contatti", $prefix, $post->ID);
+
             ?>
             <div class="container" id="main-container">
                 <div class="row">
@@ -127,11 +129,35 @@ get_header();
                                                                     </a>
                                                                 </li>
                                                                 <?php } ?>
+                                                                
+                                                                <?php if( is_array($persone) && count($persone) ) { ?>
+                                                                <li class="nav-item">
+                                                                    <a class="nav-link" href="#persone">
+                                                                    <span>Persone</span>
+                                                                    </a>
+                                                                </li>
+                                                                <?php } ?>
+                                                                
+                                                                <?php if( is_array($luoghi) && count($luoghi) ) { ?>
+                                                                <li class="nav-item">
+                                                                    <a class="nav-link" href="#luoghi">
+                                                                    <span>Luoghi</span>
+                                                                    </a>
+                                                                </li>
+                                                                <?php } ?>
                                                                 <li class="nav-item">
                                                                     <a class="nav-link" href="#a-cura-di">
                                                                     <span>A cura di</span>
                                                                     </a>
                                                                 </li>
+
+                                                                <?php if ($punti_contatto && is_array($punti_contatto) && count($punti_contatto) > 0) { ?>
+                                                                    <li class="nav-item">
+                                                                        <a class="nav-link" href="#altri_contatti">
+                                                                            <span>Altri contatti</span>
+                                                                        </a>
+                                                                    </li>
+                                                                <?php } ?>
                                                             </ul>
                                                         </div>
                                                     </div>
@@ -232,31 +258,79 @@ get_header();
                             </div>
                         </article>
                         <?php } ?>
+
+                        <?php if(is_array($persone) && count($persone)) { ?>
+                        <article class="it-page-section anchor-offset mt-5">
+                            <h2 id="persone" class="h3">Persone</h2>
+                            <div class="row g-2">
+                            <?php 
+                                foreach ($persone as $pp_id) {
+                                    if (FALSE !== get_post_status( $pp_id )) {
+                                        $with_border = true;
+                                        $hide_incarichi = true;
+                                    ?>
+                                        <div class="col-lg-6 col-md-12 d-flex">
+                                            <?php 
+                                            $title_level = 3;
+                                            get_template_part("template-parts/persona_pubblica/card"); ?>
+                                        </div> <?php 
+                                    } 
+                                } ?>
+                                </div>
+                        </article>
+                        <?php }?>
+
+                        <?php if(is_array($luoghi) && count($luoghi)) { ?>
+                        <article class="it-page-section anchor-offset mt-5">
+                            <h2 id="luoghi" class="h3">Luoghi</h2>
+                            <div class="row g-2"> <?php 
+                                foreach ($luoghi as $luogo_id) { ?>
+                                    <div class="col-xl-6 col-lg-7 col-md-12 d-flex"> <?php
+                                        $luogo = get_post($luogo_id);
+                                        $show_contatti = true;
+                                        get_template_part("template-parts/luogo/card-title"); ?>
+                                    </div> <?php
+                                } ?>
+                            </div>
+                        </article>
+                        <?php }?>
+
                     <article class="it-page-section anchor-offset mt-5">
                         <h2 id="a-cura-di" class="h3">A cura di</h2>
                         <div class="row">
 							<div class="col-12 col-sm-8">
-								<h3 class="h6">Questa pagina è gestita da</h3>
 								<?php foreach ($a_cura_di as $uo_id) {
-									$with_border = true;
-									$mostra_dettagli_sede = true;
-									get_template_part("template-parts/unita-organizzativa/card");
+                                    $with_border = true;
+                                    $no_vertical_margin = true;
+                                    $title_level = 3;
+                                    get_template_part("template-parts/unita-organizzativa/card-full");
 								} ?>
-							</div>
-
-							<div class="col-12 col-sm-4">
-								<?php if(is_array($persone) && count($persone)) { ?>
-								<h3 class="h6">Persone</h3>
-									<?php get_template_part("template-parts/single/persone"); ?>
-								<?php }?>
-
-								<?php if(is_array($luoghi) && count($luoghi)) { ?>
-									<h3 class="h6">Luoghi</h3>
-										<?php get_template_part("template-parts/single/luoghi"); ?>
-								<?php }?>
-							</div>
+							</div>							
 						</div>
                     </article>
+
+                    <?php if ($punti_contatto && is_array($punti_contatto) && count($punti_contatto) > 0) { ?>
+                            
+                        <article class="it-page-section anchor-offset mt-5">
+                            <h2 id="altri_contatti"  class="h3">Altri contatti</h2>
+                            <div class="row">
+                                <div class="row">  <?php 
+                                    foreach ($punti_contatto as $pc_id) { 
+                                        $contatto = get_post($pc_id);
+                                        if(isset($contatto)){?>
+                                            <div class="col-md-6 col-sm-12 mb-3 card-wrapper">
+                                                <?php
+                                                $with_border = true;
+										        $title_level = 3;
+                                                get_template_part("template-parts/punto-contatto/card"); ?>
+                                            </div>  <?php  
+                                        }
+                                    } ?>
+                                </div>					
+                            </div>
+                        </article>
+                    <?php } ?>
+
                     <h2 class="visually-hidden">Ulteriori informazioni</h2>
                     <?php get_template_part('template-parts/single/page_bottom'); ?>
                     </section>

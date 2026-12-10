@@ -44,6 +44,8 @@ get_header();
             $gestito_da = dci_get_meta('struttura_responsabile', $prefix, $post->ID);
 
             $gallery = dci_get_meta("gallery", $prefix, $post->ID);
+            $video = dci_get_meta("video", $prefix, $post->ID);
+            $trascrizione = dci_get_meta("trascrizione", $prefix, $post->ID);
 
             $sede_di = dci_get_meta('sede_di', $prefix, $post->ID);
 
@@ -276,6 +278,10 @@ get_header();
                                             ?> </div> <?php
                                         }
                                     ?>
+
+                                    <?php if ($video) {
+                                        get_template_part("template-parts/single/video");
+                                    } ?>
                                 </section>
                             <?php } ?>
 

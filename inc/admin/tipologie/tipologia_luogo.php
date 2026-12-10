@@ -182,6 +182,21 @@ function dci_add_luogo_metaboxes() {
         ),
     ) );
 
+    $cmb_gallerie_multimediali->add_field( array(
+        'id'         => $prefix . 'video',
+        'name'       => __( 'Video', 'design_comuni_italia' ),
+        'desc'       => __( 'Un video di presentazione del luogo.', 'design_comuni_italia' ),
+        'type' => 'file',
+        'query_args' => array( 'type' => 'video' ),
+    ) );
+
+    $cmb_gallerie_multimediali->add_field( array(
+        'id'         => $prefix . 'trascrizione',
+        'name'       => __( 'Trascrizione', 'design_comuni_italia' ),
+        'desc'       => __( 'Trascrizione del video', 'design_comuni_italia' ),
+        'type' => 'textarea'
+    ) );
+
     /*
     $cmb_gallerie_multimediali = new_cmb2_box( array(
         'id'           => $prefix . 'box_gallerie_multimediali',

@@ -100,7 +100,7 @@ function dci_add_notizia_metaboxes() {
     $cmb_apertura->add_field( array(
         'id' => $prefix . 'a_cura_di',
         'name'    => __( 'A cura di *', 'design_comuni_italia' ),
-        'desc' => __( 'Ufficio che ha curato il comunicato (presumibilmente l\'ufficio comunicazione)' , 'design_comuni_italia' ),
+        'desc' => __( 'Ufficio che ha curato la notizia (se l\'unità organizzativa ha dei contatti abbinati, questi verranno riportati direttamente nella notizia)' , 'design_comuni_italia' ),
         'type'    => 'pw_multiselect',
         'options' => dci_get_posts_options('unita_organizzativa'),
         'attributes'    => array(
@@ -141,7 +141,7 @@ function dci_add_notizia_metaboxes() {
     $cmb_apertura->add_field( array(
         'id' => $prefix . 'luoghi',
         'name'    => __( 'Luoghi', 'design_comuni_italia' ),
-        'desc' => __( 'Riferimenti a luoghi dell\'Ente citati nella notizia' , 'design_comuni_italia' ),
+        'desc' => __( 'Riferimenti a luoghi dell\'Ente citati nella notizia (se il singolo luogo ha dei contatti abbinati, questi verranno riportati direttamente nella notizia)' , 'design_comuni_italia' ),
         'type'    => 'pw_multiselect',
         'options' => dci_get_posts_options('luogo'),
         'attributes' => array(
@@ -191,7 +191,7 @@ function dci_add_notizia_metaboxes() {
     $cmb_gallerie_multimediali->add_field( array(
         'id'         => $prefix . 'video',
         'name'       => __( 'Video', 'design_comuni_italia' ),
-        'desc'       => __( 'Un video da collegare alla notizia (è possibile inserire un url esterno).', 'design_comuni_italia' ),
+        'desc'       => __( 'Un video da collegare alla notizia.', 'design_comuni_italia' ),
         'type' => 'file',
         'query_args' => array( 'type' => 'video' ),
     ) );
@@ -229,6 +229,7 @@ function dci_add_notizia_metaboxes() {
         'desc' => __( 'Elenco di documenti allegati alla struttura' , 'design_comuni_italia' ),
         'type' => 'file_list',
     ) );
+    
 
     //DATASET
     $cmb_documenti = new_cmb2_box( array(
@@ -250,6 +251,25 @@ function dci_add_notizia_metaboxes() {
         ),
     ) );
 
+    //ULTERIORI INFORMAZIONI
+    $cmb_ulteriori_informazioni = new_cmb2_box( array(
+        'id'           => $prefix . 'box_ulteriori_informazioni',
+        'title'        => __( 'Ulteriori informazioni', 'design_comuni_italia' ),
+        'object_types' => array( 'notizia' ),
+        'context'      => 'normal',
+        'priority'     => 'low',
+    ) );
+    
+    $cmb_ulteriori_informazioni->add_field( array(
+        'id' => $prefix . 'contatti',
+        'name'        => __( 'Ulteriori contatti', 'design_comuni_italia' ),
+        'desc' => __( 'Ulteriori punti di contatto (oltre a luoghi, unità organizzativa responsabile della notizia e persone)' , 'design_comuni_italia' ),
+        'type'    => 'pw_multiselect',
+        'options' => dci_get_posts_options('punto_contatto'),
+        'attributes'    => array(
+            'placeholder' =>  __( ' Seleziona i Punti di Contatto', 'design_comuni_italia' ),
+        ),
+    ) );
 }
 
 
