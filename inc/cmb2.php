@@ -17,6 +17,24 @@ require 'lib/cmb2-field-type-font-awesome/iconselect.php';
 add_filter( 'pw_cmb2_field_select2_asset_path', function ($var){return get_template_directory_uri().'/inc/lib/cmb-field-select2-master';});
 require 'lib/cmb-field-select2-master/cmb-field-select2.php';
 
+/**
+ * CMB2 applica wp_kses_post() al valore ancora "slashato" di $_POST: con href="..." le virgolette
+ * escapate (\") rompono il parsing, il protocollo viene rimosso e si aggiunge &quot; in coda all'URL.
+ * Come wp_filter_post_kses() del core: si toglie lo slash, si filtra e si rimette lo slash
+ * (update_metadata() lo rimuove al salvataggio).
+ */
+function dci_cmb2_sanitize_html_unslashed( $override_value, $value ) {
+	if ( null === $value ) {
+		return '';
+	}
+	$kses = function ( $v ) {
+		return wp_slash( wp_kses_post( wp_unslash( $v ) ) );
+	};
+	return is_array( $value ) ? array_map( $kses, $value ) : $kses( $value );
+}
+add_filter( 'cmb2_sanitize_wysiwyg', 'dci_cmb2_sanitize_html_unslashed', 10, 2 );
+add_filter( 'cmb2_sanitize_textarea_small', 'dci_cmb2_sanitize_html_unslashed', 10, 2 );
+
 //Opzioni per i campi select dei metabox cmb2
 
 /**
