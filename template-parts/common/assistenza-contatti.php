@@ -1,9 +1,9 @@
 <?php
   $numero_verde = dci_get_option('numero_verde','contatti');
   $centralino_unico = dci_get_option('centralino_unico','contatti');
-  $titolo_assistenza_e_contatti = dci_get_option("titolo_assistenza_e_contatti", "homepage") ?? "Contatta l'Ente";
+  $titolo_assistenza_e_contatti = dci_get_option("titolo_assistenza_e_contatti", "homepage");
 
-  if
+  if($titolo_assistenza_e_contatti == false) $titolo_assistenza_e_contatti = "Contatta l'Ente";
 ?>
 <div class="bg-grey-card">
   <div class="container">
