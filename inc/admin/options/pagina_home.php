@@ -49,7 +49,7 @@ function dci_register_pagina_home_options(){
             'galleria-foto' => 'Galleria delle foto',
             'ricerca' => 'Ricerca e ricerche frequenti',
             'valuta-servizio' => 'Valutazione del servizio',
-            'assistenza-contatti' => 'Contatti'
+            'assistenza-contatti' => 'Assistenza e contatti'
         ),
         'default' => dci_get_default_home_sections()
     ) );
@@ -546,10 +546,17 @@ function dci_register_pagina_home_options(){
     $home_options->add_field( array(
         'id' => $prefix . 'argomenti_altri',
         'name'        => __( 'Altri argomenti', 'design_comuni_italia' ),
-        'desc' => __( 'Seleziona altri Argomenti peri quali compariranno link in homepage.' , 'design_comuni_italia' ),
+        'desc' => __( 'Seleziona altri Argomenti per i quali compariranno link in homepage.' , 'design_comuni_italia' ),
         'type'             => 'pw_multiselect',
         'options' => dci_get_terms_options('argomenti'),
         'show_option_none' => false,
         'remove_default' => 'true',
+    ) );
+
+    
+    $home_options->add_field( array(
+        'id' => $prefix . 'titolo_assistenza_e_contatti',
+        'name'        => __( 'Titolo sezione Assistenza e contatti', 'design_comuni_italia' ),
+        'type'    => 'text',
     ) );
 }

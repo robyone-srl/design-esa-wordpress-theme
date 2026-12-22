@@ -1,6 +1,9 @@
 <?php
   $numero_verde = dci_get_option('numero_verde','contatti');
   $centralino_unico = dci_get_option('centralino_unico','contatti');
+  $titolo_assistenza_e_contatti = dci_get_option("titolo_assistenza_e_contatti", "homepage") ?? "Contatta l'Ente";
+
+  if
 ?>
 <div class="bg-grey-card">
   <div class="container">
@@ -9,7 +12,7 @@
         <div class="cmp-contacts">
           <div class="card w-100">
             <div class="card-body">
-              <h2 class="title-medium-2-semi-bold">Contatta la Casa di riposo</h2>
+              <h2 class="title-medium-2-semi-bold"><?php echo $titolo_assistenza_e_contatti; ?></h2>
               <ul class="contact-list p-0">
                 <li>
                   <a class="list-item" href="<?php echo dci_get_template_page_url('page-templates/domande-frequenti.php'); ?>"><svg class="icon icon-primary icon-sm" aria-hidden="true">
