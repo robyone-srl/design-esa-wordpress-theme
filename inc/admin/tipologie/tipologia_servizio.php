@@ -654,6 +654,7 @@ function dci_add_servizi_metaboxes() {
 		'type'      => 'text',
 
         'attributes'=>[
+            'class' => 'regular-text iconoir-picker',
             'placeholder' => 'fa-solid fa-shield-halved'
         ]
 	) );
