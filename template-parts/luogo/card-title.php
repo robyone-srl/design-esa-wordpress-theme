@@ -13,10 +13,12 @@ $immagine = get_the_post_thumbnail_url($luogo->ID);
 
 if(!empty($childof)) {
     $childofwhile = $childof;
-    while(!empty($childofwhile)) {
+    $luoghi_visitati = [];
+    while(!empty($childofwhile) && !in_array($childofwhile, $luoghi_visitati)) {
+        $luoghi_visitati[] = $childofwhile;
 		$titleparent = get_the_title( $childof );
-		$indirizzo = dci_get_meta("indirizzo", $prefix, $childof);
-        $childofwhile = dci_get_meta("childof", $prefix, $childof);
+		$indirizzo = dci_get_meta("indirizzo", $prefix, $childofwhile);
+        $childofwhile = dci_get_meta("childof", $prefix, $childofwhile);
     }  
 } else {
     $indirizzo = dci_get_meta("indirizzo", $prefix, $luogo->ID);

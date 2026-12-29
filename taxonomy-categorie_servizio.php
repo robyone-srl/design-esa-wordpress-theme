@@ -11,7 +11,7 @@
 global $post, $the_query, $load_posts, $load_card_type, $servizio, $tax_query, $title, $description, $additional_filter, $data_element, $hide_categories, $order_values;
 
 $obj = get_queried_object();
-$max_posts = isset($_GET['max_posts']) ? $_GET['max_posts'] : 3;
+$max_posts = dci_get_max_posts(3);
 $load_posts = 3;
 
 $order_values["dir"] = "ASC";

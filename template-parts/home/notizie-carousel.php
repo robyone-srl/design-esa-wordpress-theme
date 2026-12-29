@@ -6,7 +6,7 @@ $post_id = dci_get_option('notizia_evidenziata', 'homepage', true)[0] ?? null;
 $schede = dci_get_option('schede_evidenziate', 'homepage') ?: [];
 
 //Notizie in homepage
-$posts = null;
+$posts = [];
 $notizie_in_home = dci_get_option('notizie_in_home', 'homepage');
 if ($notizie_in_home && $notizie_in_home > 0) {
     $args  = array(

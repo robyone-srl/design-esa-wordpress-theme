@@ -8,10 +8,10 @@
  * @package Design_Comuni_Italia
  */
 
-global $the_query, $load_posts, $load_card_type, $evento, $additional_filter, $title, $description, $data_element, $hide_categories;
+global $the_query, $load_posts, $load_card_type, $evento, $additional_filter, $title, $description, $data_element, $hide_categories, $order_values;
 
 $obj = get_queried_object();
-$max_posts = isset($_GET['max_posts']) ? $_GET['max_posts'] : 3;
+$max_posts = dci_get_max_posts(3);
 $load_posts = 3;
 $query = isset($_GET['search']) ? dci_removeslashes($_GET['search']) : null;
 $args = array(
@@ -23,6 +23,7 @@ $args = array(
     'order' => 'ASC',
     'meta_key' => '_dci_evento_data_orario_inizio',
 );
+$order_values = array('option' => 'event_date_asc');
 $the_query = new WP_Query( $args );
 $eventi = $the_query->posts;
 
@@ -58,7 +59,7 @@ get_header();
                     placeholder="Cerca una parola chiave"
                     id="autocomplete-two"
                     name="search"
-                    value="<?php echo $query; ?>"
+                    value="<?php echo esc_attr($query); ?>"
                     data-bs-autocomplete="[]">
                   <div class="input-group-append">
                       <button class="btn btn-primary" type="submit" id="button-3">
@@ -70,7 +71,7 @@ get_header();
                   </span>
                   </div>
                   </div>
-                  <p id="autocomplete-label" class="mb-4"><strong><?php echo $the_query->found_posts; ?> </strong>eventi trovati in ordine alfabetico</p>
+                  <p id="autocomplete-label" class="mb-4"><strong><?php echo $the_query->found_posts; ?> </strong>eventi trovati in ordine di data</p>
                 </div>
                 <div class="row g-4" id="load-more">
                     <?php foreach ($eventi as $post) { 

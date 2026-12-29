@@ -7,11 +7,11 @@ $arr_ids = array_keys((array)$argomenti);
 
 $post_types = array();
 if(isset($_GET["post_types"]))
-    $post_types = $_GET["post_types"];
+    $post_types = (array) $_GET["post_types"];
 
 $post_terms = array();
 if(isset($_GET["post_terms"]))
-    $post_terms = $_GET["post_terms"];
+    $post_terms = (array) $_GET["post_terms"];
 ?>
 
 <div class="col-lg-3 d-none d-lg-block scroll-filter-wrapper">

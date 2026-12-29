@@ -51,13 +51,14 @@ add_action( 'after_switch_theme', 'dci_theme_activation' );
 
 function dci_reload_theme_option_page() {
     if(isset($_GET["action"]) && $_GET["action"] == "reload"){
+        check_admin_referer( 'dci_reload_theme' );
         dci_theme_activation();
     }
 
     echo "<div class='wrap'>";
     echo '<h1>Ricarica i dati di attivazione del tema</h1>';
 
-    echo '<a href="themes.php?page=reload-data-theme-options&action=reload" class="button button-primary">Ricarica i dati di attivazione (menu, tipologie, etc)</a>';
+    echo '<a href="' . esc_url( wp_nonce_url( 'themes.php?page=reload-data-theme-options&action=reload', 'dci_reload_theme' ) ) . '" class="button button-primary">Ricarica i dati di attivazione (menu, tipologie, etc)</a>';
     echo "</div>";
 }
 function dci_add_update_theme_page() {

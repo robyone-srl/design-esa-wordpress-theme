@@ -121,8 +121,6 @@ get_header();
         </div>
     </div>
 
-    <?php get_template_part('template-parts/single/foto-large'); ?>
-
     <div class="container">
          <div class="row border-top row-column-border row-column-menu-left border-light">
             <div class="col-12 col-lg-3 mb-4 border-col">

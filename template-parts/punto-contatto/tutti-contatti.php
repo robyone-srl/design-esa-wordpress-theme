@@ -1,7 +1,7 @@
 <?php
 global $post, $the_query, $load_posts, $load_card_type, $additional_filter, $title_level, $order_values;
 
-$max_posts = isset($_GET['max_posts']) ? $_GET['max_posts'] : 10;
+$max_posts = dci_get_max_posts(10);
 
 $order_values["dir"] = "ASC";
 $order_values["field"] = "post_title";
@@ -52,7 +52,7 @@ $additional_filter = $tax_query;
                             placeholder="Cerca una parola chiave"
                             id="autocomplete-two"
                             name="search"
-                            value="<?php echo $query; ?>"
+                            value="<?php echo esc_attr($query); ?>"
                             data-bs-autocomplete="[]" />
                         <div class="input-group-append">
                             <button class="btn btn-primary" type="submit" id="button-3">

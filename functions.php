@@ -495,7 +495,7 @@ function console_log($output, $msg = "log")
 
 function get_parent_template()
 {
-	return end(explode('/', get_page_template_slug(wp_get_post_parent_id(get_the_id()))));
+	return basename(get_page_template_slug(wp_get_post_parent_id(get_the_id())) ?: '');
 }
 
 function custom_upload_mimes($existing_mimes = array())
@@ -1004,6 +1004,8 @@ function dci_handle_roles_migration_logic() {
             wp_die('Errore di sicurezza.');
         }
 
+        if ( ! current_user_can( 'manage_options' ) ) return;
+
         if ( ! empty( $_FILES['dci_roles_file']['tmp_name'] ) ) {
             $file_path = $_FILES['dci_roles_file']['tmp_name'];
             $json_content = file_get_contents( $file_path );
@@ -1011,6 +1013,7 @@ function dci_handle_roles_migration_logic() {
 
             if ( is_array( $ruoli_da_importare ) ) {
                 foreach ( $ruoli_da_importare as $slug => $dettagli ) {
+                    if ( ! isset( $dettagli['name'], $dettagli['capabilities'] ) || ! is_array( $dettagli['capabilities'] ) ) continue;
                     if ( ! get_role( $slug ) ) {
                         add_role( $slug, $dettagli['name'], $dettagli['capabilities'] );
                     } else {

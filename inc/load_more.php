@@ -27,6 +27,7 @@ function load_template_part($template_name, $part_name=null) {
 
 function dci_sanitize_load_more_post_types($post_types) {
 	$allowed = array('post', 'page', 'categoria_servizio', 'documento_pubblico', 'dataset', 'domanda_frequente', 'incarico', 'persona_pubblica', 'notizia', 'evento', 'servizio', 'unita_organizzativa', 'luogo', 'contatto', 'punto_contatto', 'sito_tematico');
+    $allowed = array_merge($allowed, dci_get_sercheable_tipologie());
     $post_types = is_array($post_types) ? $post_types : array($post_types);
     $post_types = array_map('sanitize_key', $post_types);
     $post_types = array_values(array_intersect($post_types, $allowed));
@@ -66,7 +67,7 @@ function load_more(){
 	$filters =  dci_safe_json_array_from_post('filters');
 	$tax_query =  dci_safe_json_array_from_post('tax_query');
 	
-	$title_level =  dci_safe_json_array_from_post('title_level');
+	$title_level =  absint($_POST['title_level'] ?? 0) ?: '';
 
 	$order_values = dci_get_order_values("post_title", "ASC", $order_by);
 
@@ -81,6 +82,7 @@ function load_more(){
         'posts_per_page' => $posts_per_page,
         'post_type' => $post_types,
 		'post_status'    => $post_status_to_include,
+		'perm'           => 'readable', // i privati solo a chi può leggerli
 		'order'=> $order_values["dir"],
 		'orderby' => $order_values["field"]
 	);
@@ -127,44 +129,22 @@ function load_more(){
 		}
 	}
 	
-	if ( $post_types == "notizia" ) {
-		$args = array(
-			's' => $_POST['search'],
-			'posts_per_page' => $_POST['post_count'] + $_POST['load_posts'],
-			'post_type'      => $post_types,
-			'post_status'    => $post_status_to_include
-		);
+	if ( $order_by === 'event_date_asc' ) {
+		$args['meta_key'] = '_dci_evento_data_orario_inizio';
+		$args['orderby'] = 'meta_value';
+		$args['order'] = 'ASC';
 	}
 
-	if ( $post_types == "evento" ) {
-		$args = array(
-			's' => $_POST['search'],
-			'posts_per_page' => $_POST['post_count'] + $_POST['load_posts'],
-			'post_type'      => $post_types,
-			'post_status'    => $post_status_to_include,
-			'meta_key' => '_dci_evento_data_orario_inizio',
-		);
-		
-		$args['orderby'] = 'meta_value';
-		$args['order'] = 'DESC';
-	}
+	$args['tax_query'] = array_values(array_filter(array($tax_query, $additional_filter)));
 
 	if ( isset($url_query_params["post_terms"]) ) {
 		$terms = array_map('absint', (array) $url_query_params['post_terms']);
-		$taxquery = array(
-			array(
-				'taxonomy' => 'argomenti',
-				'field' => 'id',
-				'terms' => $terms
-			)
+		$args['tax_query'][] = array(
+			'taxonomy' => 'argomenti',
+			'field' => 'id',
+			'terms' => $terms
 		);
-
-		$args['tax_query'] = $taxquery;
 	}
-
-	if ( isset($tax_query) ){
-        $args['tax_query'] = $tax_query;
-    }
 
 	if ( isset($filter_ids) )
 		$args['post__in'] = $filter_ids;

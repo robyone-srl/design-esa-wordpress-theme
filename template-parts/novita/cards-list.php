@@ -5,7 +5,7 @@
         $arrdata = dci_get_data_pubblicazione_arr("data_pubblicazione", '_dci_notizia_', $post->ID);
         $monthName = date_i18n('M', mktime(0, 0, 0, $arrdata[1], 10));
         $img = get_the_post_thumbnail_url();
-        $tipo = get_the_terms($post->term_id, 'tipi_notizia')[0];
+        $tipo = get_the_terms($post->ID, 'tipi_notizia')[0] ?? null;
         if ($img) {
 ?>
 <div class="col-md-6 col-xl-4">
@@ -23,9 +23,11 @@
 
       <div class="card-body">
         <div class="category-top">
+          <?php if ($tipo) { ?>
           <a class="category text-decoration-none" href="<?php echo get_term_link($tipo->term_id); ?>">
             <?php echo strtoupper($tipo->name); ?>
         </a>
+          <?php } ?>
           <span class="data"><?php echo $arrdata[0].' '.strtoupper($monthName).' '.$arrdata[2] ?></span>
         </div>
         <a class="text-decoration-none" href="<?php echo get_permalink(); ?>">
@@ -48,7 +50,7 @@
           <div class="card-body card-img-none rounded-top">
             <div class="category-top">
               <span class="category text-decoration-none">
-                <?php echo strtoupper($tipo->name); ?>
+                <?php echo strtoupper($tipo->name ?? ''); ?>
               </span>
               <span class="data"><?php echo $arrdata[0].' '.strtoupper($monthName).' '.$arrdata[2] ?></span>
             </div>

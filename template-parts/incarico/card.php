@@ -3,7 +3,7 @@ global $inc_id, $with_border, $card_wrapper, $show_Persona, $title_level;
 
 $incarico = get_post($inc_id);
 $prefix = '_dci_incarico_';
-$tipo_incarico = get_the_terms($inc_id, "tipi_incarico")[0]->name;
+$tipo_incarico = get_the_terms($inc_id, "tipi_incarico")[0]->name ?? '';
 $tipo_incarico = strtolower(trim($tipo_incarico)) == 'altro' ? '' : $tipo_incarico;
 $data_inizio_incarico = dci_get_meta('data_inizio_incarico', $prefix, $inc_id);
 $data_conclusione_incarico = dci_get_meta('data_conclusione_incarico', $prefix, $inc_id);

@@ -1121,7 +1121,7 @@ if(!function_exists("dci_get_full_punto_contatto")) {
         $voci = dci_get_meta('voci', $prefix, $pc_id);
         $arrdata = array();
 
-        foreach ($voci as $voce) {
+        foreach ($voci ?: [] as $voce) {
             $tipo = $voce[$prefix.'tipo_punto_contatto'];
             $valore = $voce[$prefix.'valore'];
             $dettagli = array_key_exists($prefix.'dettagli',$voce) ? $voce[$prefix.'dettagli'] : null;
@@ -1503,6 +1503,13 @@ function dci_get_evento_recurrences($id)
     $recurrences = dci_get_meta('gruppo_eventi_ripetuti', '_dci_evento_', $id);
     usort($recurrences, fn($a, $b) => $a['_dci_evento_data_orario_inizio'] <=> $b['_dci_evento_data_orario_inizio']);
     return $recurrences;
+}
+
+/**
+ * Numero di elementi da mostrare, letto da ?max_posts= e limitato a 100
+ */
+function dci_get_max_posts($default) {
+    return min(100, absint($_GET['max_posts'] ?? 0) ?: $default);
 }
 
 function dci_get_order_values($default_field = "post_title", $default_dir = "ASC", $order_option = null) {

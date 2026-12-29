@@ -16,7 +16,7 @@ foreach ($organizzazione as $tipo) {
 
 $opzione_visualizzazione = dci_get_meta('uo_select', '_dci_page_');
 
-$max_posts = isset($_GET['max_posts']) ? $_GET['max_posts'] : 10;
+$max_posts = dci_get_max_posts(10);
 
 $query = isset($_GET['search']) ? $_GET['search'] : null;
 

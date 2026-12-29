@@ -22,7 +22,7 @@ class Menu_Header_Right_Walker extends Walker_Nav_Menu {
 
 		$data_element = '';
 
-		if ( !$item->url ) $item['url'] = '#';
+		if ( !$item->url ) $item->url = '#';
 		else if ( strpos($item->url, '/argomenti') ) $data_element="data-element='all-topics'";
 
 

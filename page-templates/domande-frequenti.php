@@ -7,7 +7,7 @@
  */
 global $the_query, $load_posts, $load_card_type, $label, $label_no_more, $classes, $content;
 
-$max_posts = isset($_GET['max_posts']) ? $_GET['max_posts'] : 20;
+$max_posts = dci_get_max_posts(20);
 $load_posts = 10;
 $query = isset($_GET['search']) ? dci_removeslashes($_GET['search']) : null;
 $args = array(

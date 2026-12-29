@@ -10,12 +10,14 @@ $childof = dci_get_meta("childof", $prefix, $luogo->ID);
 
 if(!empty($childof)) {
     $childofwhile = $childof;
-    while(!empty($childofwhile)) {
-        $posizione_gps = dci_get_meta("posizione_gps", $prefix, $childof);
-        $indirizzo = dci_get_meta("indirizzo", $prefix, $childof);
-        $quartiere = dci_get_meta("quartiere", $prefix, $childof);
-        $circoscrizione = dci_get_meta("circoscrizione", $prefix, $childof);
-        $childofwhile = dci_get_meta("childof", $prefix, $childof);
+    $luoghi_visitati = [];
+    while(!empty($childofwhile) && !in_array($childofwhile, $luoghi_visitati)) {
+        $luoghi_visitati[] = $childofwhile;
+        $posizione_gps = dci_get_meta("posizione_gps", $prefix, $childofwhile);
+        $indirizzo = dci_get_meta("indirizzo", $prefix, $childofwhile);
+        $quartiere = dci_get_meta("quartiere", $prefix, $childofwhile);
+        $circoscrizione = dci_get_meta("circoscrizione", $prefix, $childofwhile);
+        $childofwhile = dci_get_meta("childof", $prefix, $childofwhile);
     }  
 } else {
     $posizione_gps = dci_get_meta("posizione_gps", $prefix, $luogo->ID);

@@ -153,31 +153,23 @@ add_filter('menu_order', 'custom_menu_order');
  */
 function dci_search_filters( $query ) {
     if ( ! is_admin() && $query->is_main_query() && $query->is_search ) {
-        $allowed_types = array_merge(array("any"), dci_get_group_ids() );
-        if ( isset( $_GET["type"] ) && in_array( $_GET["type"], $allowed_types ) ) {
-            $type = $_GET["type"];
-            /* SOVRASCRITTO */
-            $post_types = dci_get_post_types_grouped_child( $type );
-            $query->set( 'post_type', $post_types );
-        }
         // Ricerca in ordine alfabetico
         $query->set( 'orderby', 'post_title' );
         $query->set( 'order', 'ASC' );
 
         // Seleziono solo i tipi ricercabili
-        $query->set( 'post_type', dci_get_sercheable_tipologie() );
-
+        $post_types = dci_get_sercheable_tipologie();
         if ( isset( $_GET["post_types"] ) ) {
-            $query->set( 'post_type', $_GET["post_types"] );
-
+            $post_types = array_values( array_intersect( $post_types, array_map( 'sanitize_key', (array) $_GET["post_types"] ) ) ) ?: $post_types;
         }
+        $query->set( 'post_type', $post_types );
 
         if ( isset( $_GET["post_terms"] ) ) {
             $taxquery = array(
                 array(
                     'taxonomy' => 'argomenti',
                     'field' => 'id',
-                    'terms' => $_GET["post_terms"]
+                    'terms' => array_map( 'absint', (array) $_GET["post_terms"] )
                 )
             );
         

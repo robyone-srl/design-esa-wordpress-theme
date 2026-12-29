@@ -9,9 +9,9 @@ $contatti = dci_get_meta('contatti');
 
 $prefix = '_dci_punto_contatto_';
 $indirizzi = array();
-foreach ($contatti ?? null as $punto_contatto_id) {
+foreach ($contatti ?: [] as $punto_contatto_id) {
     $voci = dci_get_meta('voci', $prefix, $punto_contatto_id);
-    foreach ($voci as $voce) {
+    foreach ($voci ?: [] as $voce) {
         if ($voce[$prefix.'tipo_punto_contatto'] == 'indirizzo')
             array_push($indirizzi, $voce[$prefix.'valore']);
     }

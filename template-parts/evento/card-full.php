@@ -20,7 +20,7 @@ $start_date_arr = explode('-', date_i18n('d-F-Y-H-i', date($start_timestamp)));
 $end_timestamp = $timestamps['_dci_evento_data_orario_fine'];
 $end_date = date_i18n('d/m', date($end_timestamp));
 $end_date_arr = explode('-', date_i18n('d-F-Y-H-i', date($end_timestamp)));
-$tipo_evento = get_the_terms($post->ID,'tipi_evento')[0];
+$tipo_evento = get_the_terms($post->ID,'tipi_evento')[0] ?? null;
 ?>
 
 <div class="col-lg-6 col-xl-4">
@@ -45,10 +45,12 @@ $tipo_evento = get_the_terms($post->ID,'tipi_evento')[0];
             </div>
             <div class="card-body">
                 <div class="category-top">
+                    <?php if ($tipo_evento) { ?>
                     <a class="category text-decoration-none"
                         href="<?php echo get_term_link($tipo_evento->term_id); ?>">
                         <?php echo $tipo_evento->name; ?>
                     </a>
+                    <?php } ?>
                     <?php if ($start_timestamp && $end_timestamp && $start_date != $end_date) { ?>
                     <span class="data u-grey-light">dal <?php echo $start_date; ?> al <?php echo $end_date; ?></span>
                     <?php }

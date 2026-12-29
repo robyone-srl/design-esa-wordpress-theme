@@ -263,7 +263,7 @@ get_header();
 
                                                     $luoghi_items_ordered[] = $luogo;
 
-                                                    usort($luoghi_items_ordered, fn($a, $b) => strcmp($a->priority_order, $b->priority_order));
+                                                    usort($luoghi_items_ordered, fn($a, $b) => $a->priority_order <=> $b->priority_order);
                                                 }
 
                                                 foreach($luoghi_items_ordered as $luogo_item){

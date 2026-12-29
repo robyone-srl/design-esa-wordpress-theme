@@ -25,7 +25,7 @@ get_header();
         $descrizione_breve = dci_get_meta("descrizione_breve", $prefix, $post->ID);
         $competenze = dci_get_wysiwyg_field("competenze");
         $tipi_organizzazione = get_the_terms($post, 'tipi_unita_organizzativa');
-        $tipo_organizzazione = array_column($tipi_organizzazione, 'name') ?? null;
+        $tipo_organizzazione = is_array($tipi_organizzazione) ? array_column($tipi_organizzazione, 'name') : [];
         $unita_organizzativa_genitore = dci_get_meta("unita_organizzativa_genitore", $prefix, $post->ID);
 
         $unità_organizzative_figlie = dci_get_uo_figlia($post->ID) ?? false;
@@ -130,8 +130,6 @@ get_header();
                 </div>
             </div>
         </div>
-
-        <?php get_template_part('template-parts/single/foto-large'); ?>
 
         <div class="container">
             <div class="row border-top row-column-border row-column-menu-left border-light">
@@ -383,7 +381,7 @@ get_header();
 										}
                                     }
 	
-									usort($servizi_items, fn($a, $b) => strcmp($a->priority_order, $b->priority_order));
+									usort($servizi_items, fn($a, $b) => $a->priority_order <=> $b->priority_order);
 
                                     foreach ($servizi_items as $servizio_item) { 
                                         $servizio = $servizio_item;

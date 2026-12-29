@@ -1,7 +1,7 @@
 <?php
 global $the_query, $load_posts, $load_card_type, $order_values, $found_posts, $post_type_multiple, $filter_value, $filters;
 
-    $max_posts = isset($_GET['max_posts']) ? $_GET['max_posts'] : 6;
+    $max_posts = dci_get_max_posts(6);
     $query = isset($_GET['search']) ? dci_removeslashes($_GET['search']) : null;
 
     $order_values = dci_get_order_values("post_title", "ASC", $_GET["order_by"] ?? null);

@@ -27,7 +27,7 @@ if($opzione_visualizzazione == 'scegli'){
 	    array (
 		    'taxonomy' => 'tipi_incarico',
 		    'field' => 'slug',
-		    'terms' => $tipologia_incarico
+		    'terms' => wp_list_pluck(get_the_terms($post_id, 'tipi_incarico') ?: [], 'slug')
 	    )
     );
     $descrizione = 'degli incarichi';

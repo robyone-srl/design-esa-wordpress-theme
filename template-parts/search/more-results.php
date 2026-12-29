@@ -9,7 +9,7 @@ if (!$label) $label = 'Carica altri risultati';
 if (!$label_no_more) $label_no_more = 'Nessun altro risultato';
 if (!$classes) $classes = 'btn btn-outline-primary pt-15 pb-15 pl-90 pr-90 mb-30 mb-lg-50 full-mb text-button';
 
-$_GET_sanitized = array_map( 'sanitize_text_field', $_GET );
+$_GET_sanitized = map_deep( wp_unslash( $_GET ), 'sanitize_text_field' );
 $query_params = json_encode($_GET_sanitized);
 $additional_filter = json_encode($additional_filter);
 $tax_query = json_encode($tax_query);
@@ -22,7 +22,7 @@ if ( !$post_types ) $post_types = dci_get_sercheable_tipologie();
 
 $post_types = json_encode( (array)$post_types );
 
-$query_search = isset($_GET_sanitized['search']) ? dci_removeslashes($_GET_sanitized['search']) : null;
+$query_search = is_string($_GET_sanitized['search'] ?? null) ? dci_removeslashes($_GET_sanitized['search']) : null;
 $query_params = http_build_query(array(
     'post_count' => absint($the_query->post_count),
     'load_posts' => absint($load_posts),
@@ -36,7 +36,7 @@ $query_params = http_build_query(array(
     'filters' => $filters,
     'filter_value' => sanitize_text_field($filter_value),
     'tax_query' => $tax_query,
-    'order_by' => $order_values["option"]
+    'order_by' => $order_values["option"] ?? null
 ), '', '&', PHP_QUERY_RFC3986);
 
 if($the_query->post_count < $the_query->found_posts) {

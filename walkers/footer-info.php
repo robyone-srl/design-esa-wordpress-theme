@@ -19,7 +19,7 @@
 class Footer_Menu_Walker extends Walker_Nav_Menu {
 	function start_el(&$output, $item, $depth=0, $args=[], $id=0) {
 		$output .= "<li>";
-		if ( !$item->url ) $item['url'] = '#';
+		if ( !$item->url ) $item->url = '#';
 		
 		$data_element = '';
 		// set data-elements

@@ -15,13 +15,13 @@ if ( isset( $_GET["type"] ) && in_array( $_GET["type"], $allowed_types ) ) {
 
 } else {
     if(isset( $_GET["post_types"] ))
-    	$post_types = $_GET["post_types"];
+    	$post_types = (array) $_GET["post_types"];
     else
 	    $post_types = array();
 }
 $post_terms = array();
 if(isset($_GET["post_terms"]))
-	$post_terms = $_GET["post_terms"];
+	$post_terms = (array) $_GET["post_terms"];
 
 ?>
 

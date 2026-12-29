@@ -8,7 +8,7 @@
         }
         else {
             $timestamp = get_post_datetime()->getTimestamp();
-            $tipo = get_the_terms($post->term_id, 'tipi_documento')[0];
+            $tipo = get_the_terms($post->ID, 'tipi_documento')[0] ?? null;
         }
         
         $monthName = date_i18n('M', $timestamp);

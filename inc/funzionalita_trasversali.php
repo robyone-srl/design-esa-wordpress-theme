@@ -38,6 +38,14 @@ function dci_get_sedi_ufficio(WP_REST_Request $request) {
         $id = absint($params['id']);
     }
 
+    if (!isset($id)) {
+        return array(
+            "error" => array(
+                "code" =>  400,
+                "message" => "Oops, qualcosa è andato storto!"
+            ));
+    }
+
     $sedi_ids = array();
     $sede_principale = dci_get_meta('sede_principale','_dci_unita_organizzativa_', $id);
 
@@ -55,13 +63,7 @@ function dci_get_sedi_ufficio(WP_REST_Request $request) {
         }
     }
 
-    if (!isset($id)) {
-        return array(
-            "error" => array(
-                "code" =>  400,
-                "message" => "Oops, qualcosa è andato storto!"
-            ));
-    }
+    if (empty($sedi_ids)) { return array(); }
 
     $sedi = array();
 
@@ -70,7 +72,7 @@ function dci_get_sedi_ufficio(WP_REST_Request $request) {
         'post_status' => 'publish',
         'numberposts' => -1,
         'post__in' => $sedi_ids,
-        'order_by' => 'post__in'
+        'orderby' => 'post__in'
     ]);
 
     foreach ($sedi as $sede) {
@@ -138,7 +140,7 @@ function dci_get_servizi_ufficio(WP_REST_Request $request) {
             'post_status' => 'publish',
             'numberposts' => -1,
             'post__in' => $servizi_ids,
-            'order_by' => 'post__in'
+            'orderby' => 'post__in'
         ]);
     }
 

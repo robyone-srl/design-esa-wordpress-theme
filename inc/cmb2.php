@@ -425,8 +425,10 @@ function dci_get_tipologie_singular_labels(){
 			$post_values = get_post_meta( $id, $this->post_field_to, true );
 			if(is_array($post_values)){
                 $pos = array_search( $post_ID, $post_values );
-                unset( $post_values[ $pos ] );
-                update_post_meta( $id, $this->post_field_to, $post_values );
+                if($pos !== false){
+                    unset( $post_values[ $pos ] );
+                    update_post_meta( $id, $this->post_field_to, $post_values );
+                }
             }
 
 		}
