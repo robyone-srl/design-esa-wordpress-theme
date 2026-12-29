@@ -176,6 +176,17 @@ function dci_add_luogo_metaboxes() {
         'type' => 'textarea_small',
     ) );
 
+    $cmb_descrizione->add_group_field( $elementi_field_id, array(
+        'id'         => 'classi_icona',
+        'name'       => __( 'Icona', 'design_comuni_italia' ),
+        'desc'       => __( 'Facoltativa. Per sceglierla da un elenco serve il plugin Iconoir Picker, come per i servizi', 'design_comuni_italia' ),
+        'type'       => 'text',
+        'attributes' => array(
+            'class'       => 'regular-text iconoir-picker',
+            'placeholder' => 'iconoir-bed',
+        ),
+    ) );
+
     $cmb_descrizione->add_field( array(
         'id' => $prefix . 'luoghi_collegati',
         'name'        => __( 'Altri luoghi collegati', 'design_comuni_italia' ),

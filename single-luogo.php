@@ -253,17 +253,21 @@ get_header();
                                         }
 
                                         if ($elementi_di_interesse) { ?>
-                                            <h3 class="h4">Elementi di interesse</h3>
-                                            <div class="row g-3 mb-4">
+                                            <div class="row g-3 mt-1 mb-4">
                                                 <?php foreach ($elementi_di_interesse as $elemento) { ?>
                                                     <div class="col-lg-6 col-md-12">
-                                                        <div class="border border-light rounded h-100 p-3">
-                                                            <?php if (!empty($elemento['titolo'])) { ?>
-                                                                <h4 class="h6 mb-1"><?php echo esc_html($elemento['titolo']); ?></h4>
+                                                        <div class="border border-light rounded h-100 p-3 d-flex align-items-start">
+                                                            <?php if (!empty($elemento['classi_icona'])) { ?>
+                                                                <i class="<?php echo esc_attr($elemento['classi_icona']); ?> title-xxlarge t-primary me-3" aria-hidden="true"></i>
                                                             <?php } ?>
-                                                            <?php if (!empty($elemento['descrizione'])) { ?>
-                                                                <p class="mb-0"><?php echo nl2br(esc_html($elemento['descrizione'])); ?></p>
-                                                            <?php } ?>
+                                                            <div>
+                                                                <?php if (!empty($elemento['titolo'])) { ?>
+                                                                    <h3 class="h6 mb-1"><?php echo esc_html($elemento['titolo']); ?></h3>
+                                                                <?php } ?>
+                                                                <?php if (!empty($elemento['descrizione'])) { ?>
+                                                                    <p class="mb-0"><?php echo nl2br(esc_html($elemento['descrizione'])); ?></p>
+                                                                <?php } ?>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 <?php } ?>

@@ -2,7 +2,8 @@ const eventName = "feedback-submit";
 
 const submitRating = () => {
   const ratingFeedback = document.querySelector("#rating-feedback");
-  ratingFeedback.innerHTML = "";
+  ratingFeedback.innerHTML =
+    '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Invio in corso…';
   //get current url & title
   const urlPieces = [location.protocol, "//", location.host, location.pathname];
   const page = urlPieces.join("");

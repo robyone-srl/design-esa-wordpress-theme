@@ -35,7 +35,7 @@
                 </div>
                 <div class="cmp-rating__card-second d-none" data-step="3">
                 <div class="card-header border-0">
-                    <h2 class="title-medium-2-bold mb-0" id="rating-feedback">
+                    <h2 class="title-medium-2-bold mb-0" id="rating-feedback" aria-live="polite">
                     Grazie, il tuo parere ci aiuterà a migliorare il
                     servizio!
                     </h2>
@@ -207,7 +207,7 @@
                                 </h3>
                             </legend>
                             <div class="cmp-steps-rating__body">
-                                <div class="form-group shadow-rating">
+                                <div class="form-group cmp-input shadow-rating">
                                 <label for="formGroupExampleInputWithHelp"
                                     >Dettaglio</label
                                 >
