@@ -186,6 +186,15 @@ function dci_add_appuntamento_metaboxes()
         ),
     ) );
 
+    $cmb_unita_organizzativa->add_field( array(
+        'id' => $prefix . 'sede',
+        'desc' => __( 'Sede scelta' , 'design_comuni_italia' ),
+        'type'    => 'text',
+        'attributes'    => array(
+            'readonly' => true
+        ),
+    ) );
+
 }
 
 /**

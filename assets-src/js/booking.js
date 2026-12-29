@@ -26,6 +26,7 @@ var progressBar = document.querySelector(
 // need to define btns globally
 var btnNext = content.querySelector(".btn-next-step");
 var btnBack = content.querySelector(".btn-back-step");
+var bookingError = document.getElementById("booking-error");
 
 function pageSteps() {
   if (!content) return;
@@ -51,6 +52,7 @@ function pageSteps() {
 
 function openNext() {
   btnBack.disabled = false;
+  bookingError.classList.add("d-none");
   var btnSave = content.querySelectorAll(".saveBtn");
   var steps = content.querySelectorAll("[data-steps]");
   var nextStep = content.querySelector(
@@ -175,6 +177,8 @@ officeSelect.addEventListener("change", () => {
   const id = officeSelect?.value;
   const name = officeSelect?.querySelector(`[value="${id}"]`)?.innerText;
   saveAnswerByValue("office", encodeObject({ id, name }), true);
+  appointment.value = "";
+  appointment.dispatchEvent(new Event("change"));
 
   if (officeSelect?.value) {
     const urlParam = new URLSearchParams({ id: officeSelect.value });
@@ -200,7 +204,7 @@ officeSelect.addEventListener("change", () => {
                     name="beneficiaries"
                     type="radio"
                     id=${place?.ID}
-                    value='${JSON.stringify(reducedPlace)}'
+                    value='${JSON.stringify(reducedPlace).replace(/&/g,"&amp;").replace(/'/g,"&#39;")}'
                     onclick="saveAnswerById('place', ${place?.ID}, ${() =>
             setSelectedPlace()})"
                     />
@@ -262,8 +266,19 @@ appointment.addEventListener("change", () => {
   answers.appointment = null;
   checkMandatoryFields();
 
-  // modificare l'url se si vuole integrare con un servizio esterno
-  fetch(url + `?month=${appointment?.value}&office=${answers?.place?.id}`)
+  const month = appointment.value;
+  const slots = document.querySelector("#radio-appointment");
+  if (!month) {
+    slots.innerHTML = "Seleziona un mese per vedere gli orari.";
+    return;
+  }
+  slots.innerHTML = "Caricamento degli orari...";
+
+  // per integrare un servizio esterno usare i filtri descritti in inc/appuntamenti.php
+  const slotsUrl = new URL(url);
+  slotsUrl.searchParams.set("month", month);
+  slotsUrl.searchParams.set("office", answers?.office?.id);
+  fetch(slotsUrl, { cache: "no-store" })
     .then((response) => {
       if (!response.ok) {
         throw new Error("HTTP error " + response.status);
@@ -271,7 +286,12 @@ appointment.addEventListener("change", () => {
       return response.json();
     })
     .then((data) => {
-      data = data[appointment?.value]
+      if (month !== appointment.value) return;
+      data = data[month];
+      if (!data.length) {
+        slots.innerHTML = "Nessun appuntamento disponibile in questo mese.";
+        return;
+      }
       document.querySelector("#radio-appointment").innerHTML =
         '<legend class="visually-hidden">Seleziona un giorno e orario</legend>';
       for (const dates of data) {
@@ -300,6 +320,7 @@ appointment.addEventListener("change", () => {
     })
     .catch((err) => {
       console.log("err", err);
+      slots.innerHTML = "Non è stato possibile caricare gli orari. Riprova più tardi.";
     });
 });
 
@@ -433,7 +454,57 @@ const checkMandatoryFields = () => {
 
 /* confirm appointment - Submit */
 
-async function successFeedback() {
+/* add to calendar links: times are local, without time zone */
+const setCalendarLinks = () => {
+  const { startDate, endDate } = answers.appointment;
+  const title = `Appuntamento: ${answers.office.name.trim()}`;
+  const place = [answers.place?.nome, answers.place?.indirizzo].filter(Boolean).join(", ");
+  const compact = (date) => date.replace(/[-:]/g, "") + "00";
+
+  document.getElementById("calendar-google").href =
+    "https://calendar.google.com/calendar/render?" +
+    new URLSearchParams({
+      action: "TEMPLATE",
+      text: title,
+      dates: `${compact(startDate)}/${compact(endDate)}`,
+      ctz: "Europe/Rome",
+      location: place,
+    });
+  document.getElementById("calendar-outlook").href =
+    "https://outlook.live.com/calendar/0/deeplink/compose?" +
+    new URLSearchParams({
+      path: "/calendar/action/compose",
+      rru: "addevent",
+      subject: title,
+      startdt: `${startDate}:00`,
+      enddt: `${endDate}:00`,
+      location: place,
+    }).toString().replace(/\+/g, "%20");
+
+  const escapeIcs = (text) => text.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Design Comuni Italia//Prenotazioni//IT",
+    "BEGIN:VEVENT",
+    `UID:${Date.now()}@${location.hostname}`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`,
+    `DTSTART:${compact(startDate)}`,
+    `DTEND:${compact(endDate)}`,
+    `SUMMARY:${escapeIcs(title)}`,
+    `LOCATION:${escapeIcs(place)}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+    "",
+  ].join("\r\n");
+  document.getElementById("calendar-ics").href = URL.createObjectURL(
+    new Blob([ics], { type: "text/calendar;charset=utf-8" })
+  );
+};
+
+async function successFeedback(emailSent) {
+  setCalendarLinks();
+  document.getElementById("email-recap-wrapper").classList.toggle("d-none", !emailSent);
   document.getElementById("email-recap").innerText = answers?.email;
   document.getElementById("date-recap").innerText = ` ${getDay()} dalle ore ${
     getHour()[0]
@@ -468,7 +539,14 @@ async function successFeedback() {
   document.getElementById("final-step").classList.remove("d-none");
 }
 
+const showBookingError = (message) => {
+  bookingError.innerText = message;
+  bookingError.classList.remove("d-none");
+  bookingError.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+
 const confirmAppointment = () => {
+  btnNext.disabled = true;
   const body = new URLSearchParams();
 
   for (var key in answers) {
@@ -479,16 +557,19 @@ const confirmAppointment = () => {
   body.append("action", "save_appuntamento");
   body.append("nonce", data_booking.nonce);
 
-  // modificare l'url se si vuole integrare con un servizio esterno
-  fetch(urlConfirm, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      "Cache-Control": "no-cache",
-    },
-    body,
-  })
+  solveCaptcha()
+    .then((captcha) => {
+      body.append("captcha", captcha);
+      return fetch(urlConfirm, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Cache-Control": "no-cache",
+        },
+        body,
+      });
+    })
     .then((response) => {
       if (!response.ok) {
         throw new Error("HTTP error " + response.status);
@@ -496,14 +577,26 @@ const confirmAppointment = () => {
       return response.json();
     })
     .then((data) => {
+      if (!data.success) {
+        btnNext.disabled = false;
+        if (data.error?.code == "non_disponibile") {
+          // torna alla scelta dell'orario e ricarica quelli liberi
+          while (currentStep > 2) backPrevious();
+          appointment.dispatchEvent(new Event("change"));
+        }
+        showBookingError(data.error?.message);
+        return;
+      }
       /* show success message */
-      successFeedback();
+      successFeedback(data.riepilogo);
       /* scroll to top of page */
       const mainContainer = document.querySelector("#main-container");
       if (mainContainer) mainContainer.scrollIntoView({ behavior: "smooth" });
     })
     .catch((err) => {
       console.log("err", err);
+      btnNext.disabled = false;
+      showBookingError("Non è stato possibile inviare la richiesta. Riprova più tardi.");
     });
 };
 

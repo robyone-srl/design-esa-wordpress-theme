@@ -26,7 +26,7 @@ function dci_register_post_type_pratica() {
         'public'                => false, // dati personali: solo in amministrazione
         'show_ui'               => true,
         'menu_position'         => 5,
-        'menu_icon'             => 'dashicons-text-page',
+        'menu_icon'             => 'dashicons-admin-page',
         'has_archive'           => true,
         'capability_type' => array('pratica', 'pratiche'),
         'map_meta_cap'    => true,

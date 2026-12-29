@@ -22,7 +22,7 @@ function dci_register_post_type_persona_pubblica() {
         'hierarchical'  => false,
         'public'        => true,
         'menu_position' => 5,
-        'menu_icon'     => 'dashicons-businessperson',
+        'menu_icon'     => 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 20 20"><path fill="#a7aaad" fill-rule="evenodd" d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 1.5a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h14a.5.5 0 0 0 .5-.5V7a.5.5 0 0 0-.5-.5zM9 8a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM6 16a3 3 0 0 1 6 0zM14 9.5h4V11h-4zM14 13h4v1.5h-4z"/></svg>'), // tessera: WordPress ha una sola icona di persone, quella di Utenti
         'has_archive'   => true,
         'rewrite' => array('slug' => 'persona_pubblica','with_front' => false),
         'capability_type' => array('persona_pubblica', 'persone_pubbliche'),

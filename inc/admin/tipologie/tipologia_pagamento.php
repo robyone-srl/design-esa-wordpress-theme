@@ -26,7 +26,7 @@ function dci_register_post_type_pagamento() {
         'public'                => false, // dati personali: solo in amministrazione
         'show_ui'               => true,
         'menu_position'         => 5,
-        'menu_icon'             => 'dashicons-money',
+        'menu_icon'             => 'dashicons-money-alt',
         'has_archive'           => true,
         'capability_type' => array('pagamento', 'pagamenti'),
         'map_meta_cap'    => true,

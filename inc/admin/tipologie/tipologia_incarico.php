@@ -25,7 +25,7 @@ function dci_register_post_type_incarico() {
         'hierarchical'          => false,
         'public'                => true,
         'menu_position'         => 5,
-        'menu_icon'             => 'dashicons-businessman',
+        'menu_icon'             => 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 20 20"><path fill="#a7aaad" fill-rule="evenodd" d="M9 4h6a2 2 0 0 1 2 2v1h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2V6a2 2 0 0 1 2-2zm-.5 3h7V6a.5.5 0 0 0-.5-.5H9a.5.5 0 0 0-.5.5zM5 8.5a.5.5 0 0 0-.5.5v3h15V9a.5.5 0 0 0-.5-.5zm-.5 5V18a.5.5 0 0 0 .5.5h14a.5.5 0 0 0 .5-.5v-4.5z"/></svg>'), // valigetta
         'has_archive'           => true,
         'capability_type' => array('incarico', 'incarichi'),
         'map_meta_cap'    => true,

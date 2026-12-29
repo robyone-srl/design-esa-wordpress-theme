@@ -6,7 +6,7 @@
       try {
         const res = await fetch(
           `${window.wpRestApi}wp/v2/servizi${
-            !!categoria ? `?categorie_servizio=${categoria}` : ""
+            !!categoria ? `?per_page=100&categorie_servizio=${categoria}` : ""
           }`
         );
         const servizi = await res.json();
@@ -63,11 +63,12 @@
           body: new URLSearchParams({
             action: "save_richiesta_assistenza",
             nonce: data_assistenza.nonce,
+            captcha: await solveCaptcha(),
             ...node,
           }),
         });
   
-        return res.ok;
+        return res.ok ? await res.json() : false;
       } catch (e) {
         console.error(e);
       }
@@ -80,21 +81,22 @@
       select_servizio.disabled = true;
     }
   
-    function successFeedback() {
+    function successFeedback(emailSent) {
+      document.getElementById("email-recap-wrapper").classList.toggle("d-none", !emailSent);
       document.getElementById("first-step").classList.add("d-none");
       document.getElementById("email-recap").innerText =
         $wrapper.querySelector('[name="email"]').value;
       document.getElementById("second-step").classList.remove("d-none");
     }
   
-    function createFailureFeedback() {
+    function createFailureFeedback(message) {
       const feedbackDetails = document.createElement("p");
       feedbackDetails.classList.add(
         "form-feedback",
         "just-validate-error-label",
         "ms-0"
       );
-      feedbackDetails.innerText = "something went wrong, try again";
+      feedbackDetails.innerText = message || "Non è stato possibile inviare la richiesta. Controlla i dati e riprova.";
       const feedback = document.createElement("div");
       feedback.classList.add("errorFeedback");
       feedback.appendChild(feedbackDetails);
@@ -117,8 +119,9 @@
         const categoria = event.target.value;
         if (!categoria) return;
   
-        const servizi = await getServices(categoria);
-        if (!Array.isArray(servizi)) return;
+        let servizi = categoria === "altro" ? [] : await getServices(categoria);
+        if (select_category.value !== categoria) return;
+        if (!Array.isArray(servizi)) servizi = [];
   
         for (servizio of servizi) {
           const title = servizio?.title?.rendered;
@@ -128,8 +131,9 @@
           select_servizio.add(option);
         }
   
-        if (select_servizio.childElementCount > 1)
-          select_servizio.disabled = false;
+        // chi non trova il proprio servizio può comunque inviare la richiesta
+        select_servizio.add(new Option("Altro", "Altro", false, !servizi.length));
+        select_servizio.disabled = false;
       });
   
       form.addEventListener("submit", async () => {
@@ -137,19 +141,19 @@
         const errorFeedback = form.querySelector(".errorFeedback");
         if (errorFeedback) errorFeedback.remove();
         /* API call */
-        const success = await postNode();
-        if (success) {
+        const result = await postNode();
+        if (result?.success) {
           /* show success message */
-          successFeedback();
+          successFeedback(result.riepilogo);
           /* scroll to top of page */
           const navbar = document.querySelector(".menu-wrapper");
           if (navbar) navbar.scrollIntoView({ behavior: "smooth" });
         } else {
           /* append failure message */
-          const failureFeedback = createFailureFeedback();
+          const failureFeedback = createFailureFeedback(result?.error?.message);
           const privacyWrapper = form.querySelector(".privacy-wrapper");
           if (!privacyWrapper) return;
-          form.insertBefore(failureFeedback, privacyWrapper);
+          privacyWrapper.before(failureFeedback);
         }
       });
     }

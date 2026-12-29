@@ -19,6 +19,21 @@ add_filter( 'wp_img_tag_add_auto_sizes', '__return_false' );
 require get_template_directory() . '/inc/funzionalita_trasversali.php';
 
 /**
+ * Captcha dei moduli
+ */
+require get_template_directory() . '/inc/captcha.php';
+
+/**
+ * Orari prenotabili
+ */
+require get_template_directory() . '/inc/appuntamenti.php';
+
+/**
+ * Notifiche email e report valutazioni
+ */
+require get_template_directory() . '/inc/notifiche.php';
+
+/**
  * Load more posts
  */
 require get_template_directory() . '/inc/load_more.php';

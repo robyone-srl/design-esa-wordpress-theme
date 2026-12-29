@@ -21,7 +21,7 @@ function dci_register_post_type_documento_pubblico() {
         'hierarchical'  => false,
         'public'        => true,
         'menu_position' => 5,
-        'menu_icon'     => 'dashicons-portfolio',
+        'menu_icon'     => 'dashicons-open-folder',
         'has_archive'   => true,
         'capability_type' => array('documento_pubblico', 'documenti_pubblici'),
         'map_meta_cap'    => true,

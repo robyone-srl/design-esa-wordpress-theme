@@ -30,27 +30,31 @@ const submitRating = () => {
   };
 
   // modificare l'url se si vuole integrare con un servizio esterno
-  fetch(data_rating.ajaxurl, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      "Cache-Control": "no-cache",
-    },
-    body: new URLSearchParams({
-      action: "save_rating",
-      nonce: data_rating.nonce,
-      ...payload,
-    }),
-  })
+  solveCaptcha()
+    .then((captcha) =>
+      fetch(data_rating.ajaxurl, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Cache-Control": "no-cache",
+        },
+        body: new URLSearchParams({
+          action: "save_rating",
+          nonce: data_rating.nonce,
+          captcha,
+          ...payload,
+        }),
+      })
+    )
     .then((response) => {
-      if (!response.ok) {
-        const err = new Error("");
-        throw err;
-      } else {
-        ratingFeedback.innerHTML =
-          "Grazie, il tuo parere ci aiuterà a migliorare il servizio!";
-      }
+      if (!response.ok) throw new Error("HTTP error " + response.status);
+      return response.json();
+    })
+    .then((data) => {
+      if (!data.success) throw new Error(data.error?.message);
+      ratingFeedback.innerHTML =
+        "Grazie, il tuo parere ci aiuterà a migliorare il servizio!";
     })
     .catch((err) => {
       ratingFeedback.innerHTML = "Ops, qualcosa è andato storto.";

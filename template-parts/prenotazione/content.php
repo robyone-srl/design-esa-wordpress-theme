@@ -1,11 +1,19 @@
 <?php
     $uffici = get_posts(array(
         'posts_per_page' => -1,
-        'post_type' => 'unita_organizzativa'
+        'post_type' => 'unita_organizzativa',
+        'tax_query' => array(array(
+            'taxonomy' => 'tipi_unita_organizzativa',
+            'field' => 'slug',
+            'terms' => dci_get_option('prenotazione_tipi_ufficio', 'servizi') ?: array('ufficio')
+        ))
     ));
+    $uffici = array_filter($uffici, function ($ufficio) {
+        return dci_is_ufficio_prenotabile($ufficio->ID);
+    });
 
     $months = array();
-    $currentMonth = intval(date('m'));
+    $currentMonth = $firstMonth = intval(wp_date('n'));
 
     for ($i=0; $i < 12; $i++) {
         array_push($months, $currentMonth);
@@ -15,6 +23,8 @@
 ?>
 
 <div class="it-page-sections-container">
+
+    <div id="booking-error" class="alert alert-danger d-none" role="alert"></div>
 
     <!-- Step 1 -->
     <section class="firstStep page-step active it-page-section" data-steps="1">
@@ -35,7 +45,7 @@
                         </label>
                         <select id="office-choice" class="">
                             <option selected="selected" value="">
-                                Seleziona opzione
+                                <?php echo $uffici ? 'Seleziona opzione' : 'Nessun ufficio prenotabile al momento'; ?>
                             </option>
                             <?php foreach ($uffici as $uo_id) {
                                 $ufficio = get_post($uo_id);
@@ -70,7 +80,7 @@
                                 Seleziona un mese
                             </option>
                             <?php foreach ($months as $month) {
-                                echo '<option value="'.$month.'">'.date_i18n('F', mktime(0, 0, 0, $month, 10)).'</option>';
+                                echo '<option value="'.$month.'">'.date_i18n('F Y', mktime(0, 0, 0, $month, 10, wp_date('Y') + ($month < $firstMonth ? 1 : 0))).'</option>';
                             } ?>
                         </select>
                     </div>
@@ -79,7 +89,7 @@
                             <div class="card-body p-0">
                                 <div class="form-check m-0" >
                                     <fieldset id="radio-appointment">
-                                        Nessunn appuntamento disponibile.
+                                        Seleziona un mese per vedere gli orari.
                                     </fieldset>
                                 </div>
                             </div>
@@ -159,14 +169,6 @@
 
     <!-- Step 4 -->
     <section class="d-none page-step it-page-section" data-steps="4">
-        <p class="subtitle-small pb-40 mb-0 d-lg-none">
-            Hai un’identità digitale SPID o CIE?
-            <a class="title-small-semi-bold t-primary underline"
-                href="./iscrizione-graduatoria-accedere-servizio.html"
-            >
-                Accedi
-            </a>
-        </p>
         <div class="cmp-card" id="applicant">
             <div class="card has-bkg-grey shadow-sm p-big">
                 <div class="card-header border-0 p-0 mb-lg-30 m-0">

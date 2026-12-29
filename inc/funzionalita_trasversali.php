@@ -49,6 +49,19 @@ function dci_get_sedi_ufficio(WP_REST_Request $request) {
     $sedi_ids = array();
     $sede_principale = dci_get_meta('sede_principale','_dci_unita_organizzativa_', $id);
 
+    // sede che non è un luogo dell'ente: nome e indirizzo sono scritti nell'unità organizzativa
+    $sede_custom = null;
+    if (get_post_status($id) === 'publish' && dci_get_meta('is_sede_principale_esa','_dci_unita_organizzativa_', $id) === 'false') {
+        $sede_principale = '';
+        $sede_custom = array(
+            'ID' => $id,
+            'post_title' => dci_get_meta('nome_sede_principale_custom','_dci_unita_organizzativa_', $id),
+            'indirizzo' => dci_get_meta('indirizzo_sede_principale_custom','_dci_unita_organizzativa_', $id),
+            'apertura' => '',
+            'identificativo' => '',
+        );
+    }
+
     if ($sede_principale != '') {
         $sedi_ids [] = $sede_principale;
     }
@@ -63,7 +76,7 @@ function dci_get_sedi_ufficio(WP_REST_Request $request) {
         }
     }
 
-    if (empty($sedi_ids)) { return array(); }
+    if (empty($sedi_ids)) { return $sede_custom ? array($sede_custom) : array(); }
 
     $sedi = array();
 
@@ -76,12 +89,29 @@ function dci_get_sedi_ufficio(WP_REST_Request $request) {
     ]);
 
     foreach ($sedi as $sede) {
-        $sede -> indirizzo = dci_get_meta('indirizzo','_dci_luogo_', $sede ->ID);
+        $sede -> indirizzo = dci_get_indirizzo_luogo($sede ->ID);
         $sede -> apertura = dci_get_wysiwyg_field('orario_pubblico','_dci_luogo_', $sede ->ID);
         $sede -> identificativo = dci_get_meta('id','_dci_luogo_', $sede ->ID);
     }
 
+    if ($sede_custom) {
+        array_unshift($sedi, $sede_custom);
+    }
+
     return $sedi;
+}
+
+/**
+ * restituisce l'indirizzo di un luogo; se il luogo fa parte di un altro, l'indirizzo è quello del luogo principale
+ * @param int $luogo_id
+ * @return string
+ */
+function dci_get_indirizzo_luogo($luogo_id) {
+    $visitati = array($luogo_id);
+    while (($padre = dci_get_meta('childof','_dci_luogo_', $luogo_id)) && !in_array($padre, $visitati)) {
+        $luogo_id = $visitati[] = $padre;
+    }
+    return dci_get_meta('indirizzo','_dci_luogo_', $luogo_id);
 }
 
 
@@ -99,6 +129,7 @@ add_action('rest_api_init', 'dci_register_servizi_ufficio_route');
 
 /**
  * restituisce i servizi che sono disponibili presso l'Unità Organizzativa passata come parametro (id o title)
+ * e i motivi di appuntamento aggiuntivi
  * @param WP_REST_Request $request
  * @return array[]
  */
@@ -144,6 +175,12 @@ function dci_get_servizi_ufficio(WP_REST_Request $request) {
         ]);
     }
 
+    if (dci_is_ufficio_valido($id)) {
+        foreach (dci_get_motivi_appuntamento($id) as $i => $motivo) {
+            $servizi[] = array('ID' => 'motivo-' . $i, 'post_title' => $motivo);
+        }
+    }
+
     return $servizi;
 }
 
@@ -152,8 +189,8 @@ function dci_get_servizi_ufficio(WP_REST_Request $request) {
  * enqueue script dci-rating
  */
 function dci_enqueue_dci_rating_script() {
-    wp_enqueue_script( 'dci-utils', get_template_directory_uri() . '/assets/js/utils.js', array(), false, true);
-    wp_enqueue_script( 'dci-rating', get_template_directory_uri() . '/assets/js/rating.js', array('jquery'), null, true );
+    wp_enqueue_script( 'dci-utils', get_template_directory_uri() . '/assets/js/utils.js', array(), dci_get_versione_script('utils.js'), true);
+    wp_enqueue_script( 'dci-rating', get_template_directory_uri() . '/assets/js/rating.js', array('jquery'), dci_get_versione_script('rating.js'), true );
     $variables = array(
         'ajaxurl' => admin_url( 'admin-ajax.php' ),
         'nonce' => wp_create_nonce('dci_ajax_public')
@@ -168,6 +205,7 @@ add_action( 'wp_enqueue_scripts', 'dci_enqueue_dci_rating_script' );
 function dci_save_rating(){
 
     check_ajax_referer('dci_ajax_public', 'nonce');
+    dci_controlla_captcha();
 
     $params = json_decode(json_encode($_POST), true);
 
@@ -218,11 +256,22 @@ add_action("wp_ajax_nopriv_save_rating" , "dci_save_rating");
 
 
 /**
+ * restituisce l'indirizzo dell'informativa privacy del modulo di assistenza: quella scelta in Configurazione > Servizi
+ * oppure la pagina privacy di WordPress
+ * @return string vuoto se nessuna delle due è pubblicata
+ */
+function dci_get_url_informativa_assistenza() {
+    $id = absint(dci_get_option('privacy_richiesta_assistenza', 'servizi'));
+    return $id && get_post_status($id) === 'publish' ? get_permalink($id) : get_privacy_policy_url();
+}
+
+/**
  * crea contenuto di tipo Richiesta Assistenza
  */
 function dci_save_richiesta_assistenza(){
 
     check_ajax_referer('dci_ajax_public', 'nonce');
+    dci_controlla_captcha();
 
     $params = json_decode(json_encode($_POST), true);
 
@@ -262,7 +311,7 @@ function dci_save_richiesta_assistenza(){
 
     if(array_key_exists("categoria_servizio", $params) && $params['categoria_servizio'] != "null") {
         $categoria = get_term_by('term_id', $params['categoria_servizio'], 'categorie_servizio');
-        update_post_meta($postId, '_dci_richiesta_assistenza_categoria_servizio', $categoria->name );
+        update_post_meta($postId, '_dci_richiesta_assistenza_categoria_servizio', $categoria ? $categoria->name : 'Altro' );
     }
 
     if(array_key_exists("servizio", $params) && $params['servizio'] != "null") {
@@ -273,8 +322,12 @@ function dci_save_richiesta_assistenza(){
         update_post_meta($postId, '_dci_richiesta_assistenza_dettagli',  htmlspecialchars($params['dettagli']));
     }
 
+    dci_programma_notifica($postId);
+    $riepilogo = dci_programma_riepilogo($postId);
+
     echo json_encode(array(
         "success" => true,
+        "riepilogo" => $riepilogo,
         "richiesta_assistenza" => array(
             "id" => $postId),
         "title" => $ticket_title
@@ -290,6 +343,7 @@ add_action("wp_ajax_nopriv_save_richiesta_assistenza" , "dci_save_richiesta_assi
 function dci_save_appuntamento(){
 
     check_ajax_referer('dci_ajax_public', 'nonce');
+    dci_controlla_captcha();
 
     $params = json_decode(json_encode($_POST), true);
 
@@ -300,13 +354,35 @@ function dci_save_appuntamento(){
 
         $appuntamento_title = $params['surname'].' '.$params['name'].'';
 
-        $postId = wp_insert_post(array(
-            'post_type' => 'appuntamento',
-            'post_title' =>  htmlspecialchars($appuntamento_title)
+        $ufficio = json_decode(wp_unslash($params['office']), true);
+        $orario = json_decode(wp_unslash($params['appointment'] ?? ''), true);
+        $servizio = json_decode(wp_unslash($params['service']), true);
+        $sede = json_decode(wp_unslash($params['place'] ?? ''), true);
+
+        $postId = dci_prenota_appuntamento(array(
+            'ufficio_id' => absint($ufficio['id'] ?? 0),
+            'inizio' => sanitize_text_field($orario['startDate'] ?? ''),
+            'fine' => sanitize_text_field($orario['endDate'] ?? ''),
+            'sede' => sanitize_text_field($sede['nome'] ?? ''),
+            'servizio' => sanitize_text_field($servizio['name'] ?? ''),
+            'nome' => wp_unslash($params['name']),
+            'cognome' => wp_unslash($params['surname']),
+            'email' => sanitize_email(wp_unslash($params['email'])),
+            'dettagli' => sanitize_textarea_field(wp_unslash($params['moreDetails'])),
         ));
+
+        if (is_wp_error($postId)) {
+            echo json_encode(array(
+                "success" => false,
+                "error" => array(
+                    "code" => $postId->get_error_code(),
+                    "message" => $postId->get_error_message()
+                )));
+            wp_die();
+        }
     }
 
-    if($postId == 0) {
+    if(empty($postId)) {
         echo json_encode(array(
             "success" => false,
             "error" => array(
@@ -348,8 +424,14 @@ function dci_save_appuntamento(){
         update_post_meta($postId, '_dci_appuntamento_data_ora_fine_appuntamento', sanitize_text_field($endDate));
     }
 
+    update_post_meta($postId, '_dci_appuntamento_sede', wp_slash(dci_get_testo_sede(absint($ufficio['id']), $sede['nome'] ?? '')));
+
+    dci_programma_notifica($postId);
+    $riepilogo = dci_programma_riepilogo($postId);
+
     echo json_encode(array(
         "success" => true,
+        "riepilogo" => $riepilogo,
         "message" => 'Contenuto creato con successo: '.$postId,
         "appuntamento" => array(
             "id" => $postId),

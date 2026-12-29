@@ -21,7 +21,7 @@ function dci_register_post_type_notizia() {
         'hierarchical'  => false,
         'public'        => true,
         'menu_position' => 5,
-        'menu_icon'     => 'dashicons-media-interactive',
+        'menu_icon'     => 'dashicons-megaphone',
         'has_archive'   => false,
         //'rewrite' => array('slug' => 'novita/%tipi_notizia%','with_front' => false),
         'rewrite' => array('slug' => 'novita','with_front' => false),

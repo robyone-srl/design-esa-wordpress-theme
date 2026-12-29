@@ -200,6 +200,81 @@ function dci_add_unita_organizzativa_metaboxes() {
         )
     ) );
 
+    //APPUNTAMENTI
+    $cmb_appuntamenti = new_cmb2_box( array(
+        'id'           => $prefix . 'box_appuntamenti',
+        'title'        => __( 'Prenotazione appuntamenti', 'design_comuni_italia' ),
+        'object_types' => array( 'unita_organizzativa' ),
+        'show_on_cb'   => function () {
+            return (bool) dci_get_option( 'gestisci_appuntamenti', 'servizi' );
+        },
+        'context'      => 'normal',
+        'priority'     => 'high',
+    ) );
+
+    $fasce_id = $cmb_appuntamenti->add_field( array(
+        'id'          => $prefix . 'fasce_appuntamenti',
+        'type'        => 'group',
+        'description' => __( 'Fasce orarie settimanali prenotabili. Senza fasce l\'unità organizzativa non compare nel modulo di prenotazione', 'design_comuni_italia' ),
+        'options'     => array(
+            'group_title'   => __( 'Fascia {#}', 'design_comuni_italia' ), // {#} gets replaced by row number
+            'add_button'    => __( 'Aggiungi una fascia', 'design_comuni_italia' ),
+            'remove_button' => __( 'Rimuovi la fascia', 'design_comuni_italia' ),
+        ),
+    ) );
+    $cmb_appuntamenti->add_group_field( $fasce_id, array(
+        'id'               => 'giorno',
+        'name'             => __( 'Giorno', 'design_comuni_italia' ),
+        'type'             => 'select',
+        'show_option_none' => true,
+        'options'          => array(
+            '1' => __( 'Lunedì', 'design_comuni_italia' ),
+            '2' => __( 'Martedì', 'design_comuni_italia' ),
+            '3' => __( 'Mercoledì', 'design_comuni_italia' ),
+            '4' => __( 'Giovedì', 'design_comuni_italia' ),
+            '5' => __( 'Venerdì', 'design_comuni_italia' ),
+            '6' => __( 'Sabato', 'design_comuni_italia' ),
+            '7' => __( 'Domenica', 'design_comuni_italia' ),
+        ),
+    ) );
+    $cmb_appuntamenti->add_group_field( $fasce_id, array(
+        'id'         => 'dalle',
+        'name'       => __( 'Dalle', 'design_comuni_italia' ),
+        'type'       => 'text_small',
+        'attributes' => array( 'type' => 'time' ),
+    ) );
+    $cmb_appuntamenti->add_group_field( $fasce_id, array(
+        'id'         => 'alle',
+        'name'       => __( 'Alle', 'design_comuni_italia' ),
+        'type'       => 'text_small',
+        'attributes' => array( 'type' => 'time' ),
+    ) );
+
+    $cmb_appuntamenti->add_field( array(
+        'id'         => $prefix . 'durata_appuntamenti',
+        'name'       => __( 'Durata di un appuntamento (minuti)', 'design_comuni_italia' ),
+        'type'       => 'text_small',
+        'default'    => '30',
+        'attributes' => array( 'type' => 'number', 'min' => '5' ),
+    ) );
+
+    $cmb_appuntamenti->add_field( array(
+        'id'         => $prefix . 'chiusure_appuntamenti',
+        'name'       => __( 'Giorni di chiusura', 'design_comuni_italia' ),
+        'desc'       => __( 'Giorni non prenotabili, in aggiunta a quelli indicati in Configurazione > Servizi', 'design_comuni_italia' ),
+        'type'       => 'text',
+        'repeatable' => true,
+        'attributes' => array( 'type' => 'date' ),
+    ) );
+
+    $cmb_appuntamenti->add_field( array(
+        'id'         => $prefix . 'motivi_appuntamenti',
+        'name'       => __( 'Motivi di appuntamento aggiuntivi', 'design_comuni_italia' ),
+        'desc'       => __( 'Motivi proposti nel modulo di prenotazione, oltre ai servizi offerti', 'design_comuni_italia' ),
+        'type'       => 'text',
+        'repeatable' => true,
+    ) );
+
     //CONTATTI
     $cmb_contatti = new_cmb2_box( array(
         'id'           => $prefix . 'box_contatti',

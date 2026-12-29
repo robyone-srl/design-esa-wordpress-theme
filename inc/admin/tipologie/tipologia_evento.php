@@ -26,7 +26,7 @@ function dci_register_post_type_evento() {
         'hierarchical'          => false,
         'public'                => true,
         'menu_position' => 5,
-        'menu_icon'             => 'dashicons-tickets-alt',
+        'menu_icon'             => 'dashicons-calendar',
         'has_archive'           => false,
         'rewrite' => array('slug' => 'vivere-ente/eventi', 'with_front' => false),
         'capability_type' => array('evento', 'eventi'),

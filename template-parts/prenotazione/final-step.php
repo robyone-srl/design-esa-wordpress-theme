@@ -17,8 +17,10 @@
 
                 <p class="titillium hero-text">
                 L’appuntamento è fissato per<strong id="date-recap"></strong>
+                <span id="email-recap-wrapper" class="d-none">
                 <br /><br />Abbiamo inviato il riepilogo all’email:<br />
                 <strong id="email-recap"></strong>
+                </span>
                 </p>
             </div>
             </section>
@@ -122,7 +124,7 @@
                 <li class="">
                 <a
                     class="list-item icon-left t-primary title-small-semi-bold"
-                    href="#"
+                    href="#" id="calendar-outlook" target="_blank" rel="noopener"
                 >
                     <span class="list-item-title-icon-wrapper">
                     <svg
@@ -142,7 +144,7 @@
                 <li class="">
                 <a
                     class="list-item icon-left t-primary title-small-semi-bold"
-                    href="#"
+                    href="#" id="calendar-google" target="_blank" rel="noopener"
                 >
                     <span class="list-item-title-icon-wrapper">
                     <svg
@@ -162,7 +164,7 @@
                 <li class="">
                 <a
                     class="list-item icon-left t-primary title-small-semi-bold"
-                    href="#"
+                    href="#" id="calendar-ics" download="appuntamento.ics"
                 >
                     <span class="list-item-title-icon-wrapper">
                     <svg

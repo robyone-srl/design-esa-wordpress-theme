@@ -25,7 +25,7 @@ function dci_register_post_type_domanda_frequente() {
         'hierarchical'          => false,
         'public'                => true,
         'menu_position'         => 5,
-        'menu_icon'             => 'dashicons-editor-ul',
+        'menu_icon'             => 'dashicons-editor-help',
         'has_archive'           => false,
         'capability_type' => array('domanda_frequente', 'domande_frequenti'),
         'map_meta_cap'    => true,

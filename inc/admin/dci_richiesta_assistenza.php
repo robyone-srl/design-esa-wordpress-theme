@@ -25,7 +25,7 @@ function dci_register_post_type_richiesta_assistenza() {
         'public'                => false, // dati personali: solo in amministrazione
         'show_ui'               => true,
         'menu_position'         => 5,
-        'menu_icon'             => 'dashicons-media-spreadsheet',
+        'menu_icon'             => 'dashicons-admin-comments',
         'has_archive'           => false,
         'capability_type' => array('richiesta_assistenza', 'richieste_assistenza'),
         'capabilities' => array(

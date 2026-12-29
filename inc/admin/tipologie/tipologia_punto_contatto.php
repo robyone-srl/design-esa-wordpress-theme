@@ -26,7 +26,7 @@ function dci_register_post_type_punto_contatto() {
         'hierarchical'          => false,
         'public'                => true,
         'menu_position'         => 5,
-        'menu_icon'             => 'dashicons-phone',
+        'menu_icon'             => 'dashicons-smartphone',
         'has_archive'           => true,
         'capability_type' => array('punto_contatto', 'punti_contatto'),
         'map_meta_cap'    => true,

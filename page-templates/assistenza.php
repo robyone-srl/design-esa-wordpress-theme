@@ -7,8 +7,8 @@
  */
 
 function dci_enqueue_dci_assistence_script()  {
-    wp_enqueue_script( 'dci-utils', get_template_directory_uri() . '/assets/js/utils.js', array(), false, true);
-    wp_enqueue_script( 'dci-assistenza', get_template_directory_uri() . '/assets/js/assistenza.js', array('jquery'), null, true );
+    wp_enqueue_script( 'dci-utils', get_template_directory_uri() . '/assets/js/utils.js', array(), dci_get_versione_script('utils.js'), true);
+    wp_enqueue_script( 'dci-assistenza', get_template_directory_uri() . '/assets/js/assistenza.js', array('jquery'), dci_get_versione_script('assistenza.js'), true );
     $variables = array(
         'url' => admin_url( 'admin-ajax.php' ),
         'nonce' => wp_create_nonce('dci_ajax_public')
@@ -50,10 +50,6 @@ get_header();
                             <?php echo $description; ?>
                         </p>
                     </div>
-                    <p class="subtitle-small pb-40 mb-0">
-                        Hai un’identità digitale SPID o CIE?
-                        <a href="#">Accedi</a>
-                    </p>
                 </div>
             </div>
         </div>
@@ -178,6 +174,7 @@ get_header();
                                                         <?php foreach ($categorie_servizio as $categoria) {
                                                             echo '<option value="'.$categoria->term_id.'">'.$categoria->name.'</option>';
                                                         } ?>
+                                                        <option value="altro">Altro</option>
                                                     </select>
                                                     <div class="d-flex">
                                                         <span class="form-text cmp-input__text">
@@ -216,7 +213,11 @@ get_header();
                             <div class="privacy-wrapper">
                                 <p class="text-paragraph mb-3">
                                     Per i dettagli sul trattamento dei dati personali consulta l’
-                                    <a href="#" class="t-primary">informativa sulla privacy.</a>
+                                    <?php if ($privacy_url = dci_get_url_informativa_assistenza()) { ?>
+                                        <a href="<?php echo esc_url($privacy_url); ?>" class="t-primary" target="_blank" rel="noopener" title="Apre in una nuova scheda">informativa sulla privacy.</a>
+                                    <?php } else { ?>
+                                        informativa sulla privacy.
+                                    <?php } ?>
                                 </p>
 
                                 <div class="form-check mb-2">
@@ -272,9 +273,10 @@ get_header();
                                 </div>
 
                                 <p class="titillium hero-text">La richiesta di assistenza è stata inviata con successo,
-                                    sarai ricontattato presto.<br><br>
+                                    sarai ricontattato presto.
+                                    <span id="email-recap-wrapper" class="d-none"><br><br>
                                     Abbiamo inviato il riepilogo all’email:<br>
-                                    <strong id="email-recap"></strong></p>
+                                    <strong id="email-recap"></strong></span></p>
                             </div>
                         </section>
                     </div>

@@ -3,7 +3,7 @@
 foreach (glob(get_template_directory() ."/inc/admin/*.php") as $filename)
 {
     if (
-    	!str_contains($filename, 'richiesta_assistenza')
+    	!str_contains($filename, 'richiesta_assistenza') || !empty(get_option('servizi')['gestisci_richieste_assistenza'])
     ) {
 	require $filename;
 	}

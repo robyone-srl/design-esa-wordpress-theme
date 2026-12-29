@@ -23,7 +23,7 @@ function dci_register_post_type_servizio() {
 		'hierarchical'     => false,
 		'public'           => true,
         'menu_position'    => 5,
-        'menu_icon'        => 'dashicons-id-alt',
+        'menu_icon'        => 'dashicons-admin-generic',
 		'has_archive'      => false,
         'capability_type'  => array('servizio', 'servizi'),
         'map_meta_cap'     => true,

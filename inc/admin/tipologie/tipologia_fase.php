@@ -20,7 +20,7 @@ function dci_register_post_type_fase() {
         'hierarchical'  => false,
         'public'        => true,
         'menu_position' => 5,
-        'menu_icon'     => 'dashicons-clock',
+        'menu_icon'     => 'dashicons-backup',
         'has_archive'   => true,
         'rewrite' => array('slug' => 'fase','with_front' => false),
         'capability_type' => array('fase', 'fasi'),

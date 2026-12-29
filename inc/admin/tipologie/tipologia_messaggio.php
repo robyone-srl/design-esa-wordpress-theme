@@ -27,7 +27,7 @@ function dci_register_post_type_messaggio() {
         'public'                => false, // dati personali: solo in amministrazione
         'show_ui'               => true,
         'menu_position'         => 5,
-        'menu_icon'             => 'dashicons-testimonial',
+        'menu_icon'             => 'dashicons-email',
         'has_archive'           => true,
         'capability_type' => array('messaggio', 'messaggi'),
         'map_meta_cap'    => true,
