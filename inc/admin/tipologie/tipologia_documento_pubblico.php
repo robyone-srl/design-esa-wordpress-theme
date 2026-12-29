@@ -494,7 +494,7 @@ function dci_documento_pubblico_set_post_content( $data ) {
 
         $contenuto_doc = '';
         if (isset($_POST['_dci_documento_pubblico_content'])) {
-            $info = $_POST['_dci_documento_pubblico_content'];
+            $contenuto_doc = $_POST['_dci_documento_pubblico_content'];
         }
 
         $content = $descrizione_breve
@@ -502,7 +502,10 @@ function dci_documento_pubblico_set_post_content( $data ) {
             .'<br>'.$contenuto_doc
             .'<br>'.$info;
 
-        $data['post_content'] = $content;
+        // i campi mancano con Modifica rapida e salvataggi da codice: il contenuto resta com'è
+        if (isset($_POST['_dci_documento_pubblico_descrizione_breve'])) {
+            $data['post_content'] = $content;
+        }
     }
 
     return $data;

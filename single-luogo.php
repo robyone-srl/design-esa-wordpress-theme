@@ -26,6 +26,7 @@ get_header();
             $tipi_luogo = get_the_terms($post->ID,'tipi_luogo');
 
 			$descrizione = dci_get_wysiwyg_field("descrizione_estesa");
+            $elementi_di_interesse = dci_get_meta('elementi_di_interesse', $prefix, $post->ID) ?: [];
 
             $childof  = dci_get_meta("childof", $prefix, $post->ID);
             $luoghi_collegati = dci_get_meta('luoghi_collegati', $prefix, $post->ID);
@@ -134,7 +135,7 @@ get_header();
                                                     <div id="collapse-one" class="accordion-collapse collapse show" role="region" aria-labelledby="accordion-title-one">
                                                         <div class="accordion-body">
                                                             <ul class="link-list" data-element="page-index">
-																<?php if ($descrizione) { ?>
+																<?php if ($descrizione || $elementi_di_interesse) { ?>
                                                                     <li class="nav-item">
                                                                         <a class="nav-link" href="#descrizione">
                                                                             <span>Caratteristiche</span>
@@ -241,7 +242,7 @@ get_header();
 	                                );
                                 $arr_figli = get_children($args);
 
-                                if ($descrizione || $arr_figli) { ?>
+                                if ($descrizione || $elementi_di_interesse || $arr_figli) { ?>
                                 <section id="descrizione" class="it-page-section mb-4">
                                     <h2 class="h3 my-2">Caratteristiche</h2>
                                     <?php
@@ -249,6 +250,24 @@ get_header();
                                             ?><div class="richtext-wrapper lora">
                                                 <?php echo $descrizione ?>
                                             </div><?php
+                                        }
+
+                                        if ($elementi_di_interesse) { ?>
+                                            <h3 class="h4">Elementi di interesse</h3>
+                                            <div class="row g-3 mb-4">
+                                                <?php foreach ($elementi_di_interesse as $elemento) { ?>
+                                                    <div class="col-lg-6 col-md-12">
+                                                        <div class="border border-light rounded h-100 p-3">
+                                                            <?php if (!empty($elemento['titolo'])) { ?>
+                                                                <h4 class="h6 mb-1"><?php echo esc_html($elemento['titolo']); ?></h4>
+                                                            <?php } ?>
+                                                            <?php if (!empty($elemento['descrizione'])) { ?>
+                                                                <p class="mb-0"><?php echo nl2br(esc_html($elemento['descrizione'])); ?></p>
+                                                            <?php } ?>
+                                                        </div>
+                                                    </div>
+                                                <?php } ?>
+                                            </div> <?php
                                         }
 	                                
                                         if($arr_figli){ ?>

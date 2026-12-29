@@ -151,6 +151,31 @@ function dci_add_luogo_metaboxes() {
         ),
     ) );
 
+    $elementi_field_id = $cmb_descrizione->add_field( array(
+        'id'          => $prefix . 'elementi_di_interesse',
+        'name'        => __( 'Elementi di interesse', 'design_comuni_italia' ),
+        'type'        => 'group',
+        'description' => __( 'Caratteristiche specifiche di questo luogo, ad esempio "Posti letto" con descrizione "40". <b>NB: i luoghi contenuti in questo luogo non vanno inseriti qui, vengono mostrati automaticamente.</b>', 'design_comuni_italia' ),
+        'options'     => array(
+            'group_title'   => __( 'Elemento {#}', 'design_comuni_italia' ),
+            'add_button'    => __( 'Aggiungi un elemento', 'design_comuni_italia' ),
+            'remove_button' => __( 'Rimuovi l\'elemento', 'design_comuni_italia' ),
+            'sortable'      => true,
+        ),
+    ) );
+
+    $cmb_descrizione->add_group_field( $elementi_field_id, array(
+        'id'   => 'titolo',
+        'name' => __( 'Titolo', 'design_comuni_italia' ),
+        'type' => 'text',
+    ) );
+
+    $cmb_descrizione->add_group_field( $elementi_field_id, array(
+        'id'   => 'descrizione',
+        'name' => __( 'Descrizione', 'design_comuni_italia' ),
+        'type' => 'textarea_small',
+    ) );
+
     $cmb_descrizione->add_field( array(
         'id' => $prefix . 'luoghi_collegati',
         'name'        => __( 'Altri luoghi collegati', 'design_comuni_italia' ),
@@ -577,14 +602,26 @@ function dci_luogo_set_post_content( $data ) {
             $descrizione_estesa = $_POST['_dci_luogo_descrizione_estesa'];
         }
 
+        $elementi = '';
+        foreach ((array) ($_POST['_dci_luogo_elementi_di_interesse'] ?? array()) as $elemento) {
+            $testo = implode(': ', array_filter(array($elemento['titolo'] ?? '', $elemento['descrizione'] ?? ''), 'strlen'));
+            $elementi .= $testo === '' ? '' : '<li>' . esc_html($testo) . '</li>';
+        }
+        if ($elementi) {
+            $elementi = '<ul>' . $elementi . '</ul>';
+        }
+
         $info = '';
         if (isset($_POST['_dci_luogo_ulteriori_informazioni'])) {
             $info = $_POST['_dci_luogo_ulteriori_informazioni'];
         }
 
-        $content = $descrizione_breve.'<br>'.$descrizione_estesa.'<br>'.$info;
+        $content = $descrizione_breve.'<br>'.$descrizione_estesa.'<br>'.$elementi.$info;
 
-        $data['post_content'] = $content;
+        // i campi mancano con Modifica rapida e salvataggi da codice: il contenuto resta com'è
+        if (isset($_POST['_dci_luogo_descrizione_breve'])) {
+            $data['post_content'] = $content;
+        }
     }
 
     return $data;

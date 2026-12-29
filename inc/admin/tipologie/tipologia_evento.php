@@ -630,7 +630,10 @@ function dci_evento_set_post_content( $data, $postarr ) {
         }
 
         $content = $descrizione_breve.'<br>'.$descrizione_estesa.'<br>'.$info;
-        $data['post_content'] = $content;
+        // i campi mancano con Modifica rapida e salvataggi da codice: il contenuto resta com'è
+        if (isset($_POST['_dci_evento_descrizione_breve'])) {
+            $data['post_content'] = $content;
+        }
 
         /**
          * Pulizia field data per campi non compilati

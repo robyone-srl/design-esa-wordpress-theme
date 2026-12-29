@@ -307,7 +307,10 @@ function dci_notizia_set_post_content( $data ) {
 
         $content = $descrizione_breve.'<br>'.$testo_completo;
 
-        $data['post_content'] = $content;
+        // i campi mancano con Modifica rapida e salvataggi da codice: il contenuto resta com'è
+        if (isset($_POST['_dci_notizia_descrizione_breve'])) {
+            $data['post_content'] = $content;
+        }
     }
 
     return $data;

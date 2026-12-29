@@ -502,7 +502,10 @@ function dci_unita_organizzativa_set_post_content( $data ) {
 
         $content = $descrizione_breve.'<br>'.$competenze.'<br>'.$info;
 
-        $data['post_content'] = $content;
+        // i campi mancano con Modifica rapida e salvataggi da codice: il contenuto resta com'è
+        if (isset($_POST['_dci_unita_organizzativa_descrizione_breve'])) {
+            $data['post_content'] = $content;
+        }
     }
 
     return $data;
