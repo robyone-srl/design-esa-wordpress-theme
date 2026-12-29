@@ -19,7 +19,8 @@ function dci_register_post_type_documento_privato() {
         'supports'      => array( 'title', 'editor' , 'thumbnail' ),
         'taxonomies'    => array( 'tipologia' ),
         'hierarchical'  => false,
-        'public'        => true,
+        'public'        => false, // dati personali: solo in amministrazione
+        'show_ui'       => true,
         'menu_position' => 5,
         'menu_icon'     => 'dashicons-portfolio',
         'has_archive'   => true,

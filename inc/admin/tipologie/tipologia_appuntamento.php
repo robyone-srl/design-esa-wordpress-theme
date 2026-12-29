@@ -23,7 +23,8 @@ function dci_register_post_type_appuntamento() {
         'labels'                => $labels,
         'supports'              => array( 'title', 'editor' ),
         'hierarchical'          => false,
-        'public'                => true,
+        'public'                => false, // dati personali: solo in amministrazione
+        'show_ui'               => true,
         'menu_position'         => 5,
         'menu_icon'             => 'dashicons-calendar-alt',
         'has_archive'           => false,

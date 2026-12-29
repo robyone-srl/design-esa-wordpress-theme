@@ -22,7 +22,8 @@ function dci_register_post_type_rating() {
         'label'                 => __( 'Rating', 'design_comuni_italia' ),
         'labels'                => $labels,
         'hierarchical'          => false,
-        'public'                => true,
+        'public'                => false, // dati personali: solo in amministrazione
+        'show_ui'               => true,
         'menu_position'         => 5,
         'menu_icon'             => 'dashicons-star-half',
         'has_archive'           => false,

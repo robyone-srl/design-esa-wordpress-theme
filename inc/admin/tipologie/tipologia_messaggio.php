@@ -24,7 +24,8 @@ function dci_register_post_type_messaggio() {
         'labels'                => $labels,
         'supports'              => array( 'title', 'editor', 'thumbnail' ),
         'hierarchical'          => false,
-        'public'                => true,
+        'public'                => false, // dati personali: solo in amministrazione
+        'show_ui'               => true,
         'menu_position'         => 5,
         'menu_icon'             => 'dashicons-testimonial',
         'has_archive'           => true,

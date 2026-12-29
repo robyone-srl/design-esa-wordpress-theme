@@ -16,7 +16,7 @@ $load_posts = 3;
 
 $order_values["dir"] = "ASC";
 $order_values["field"] = "post_title";
-$order_values["option"] = "publish_date_asc";
+$order_values["option"] = "post_title_asc";
 
 $query = isset($_GET['search']) ? dci_removeslashes($_GET['search']) : null;
 $args = array(

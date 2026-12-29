@@ -57,7 +57,9 @@ function load_more(){
 
 	$post_count = isset($_POST['post_count']) ? absint($_POST['post_count']) : 0;
     $load_posts = isset($_POST['load_posts']) ? absint($_POST['load_posts']) : 10;
-    $posts_per_page = max(1, min(50, $post_count + $load_posts));
+    // shortcut: ogni clic ricarica tutto l'elenco, massimo 500; oltre serve caricare solo gli elementi nuovi
+    $max_per_page = 500;
+    $posts_per_page = max(1, min($max_per_page, $post_count + $load_posts));
     $search = isset($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : '';
     $order_by = isset($_POST['order_by']) ? sanitize_text_field(wp_unslash($_POST['order_by'])) : '';
 
@@ -217,7 +219,7 @@ function load_more(){
 	$res = array();
     $res['response'] = $out;
     $res['post_count'] = count($new_query->posts);
-    if ($new_query->found_posts <= count($new_query->posts)) {
+    if ($new_query->found_posts <= count($new_query->posts) || count($new_query->posts) >= $max_per_page) {
         $res['all_results'] = true;
     }
 
