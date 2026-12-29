@@ -86,6 +86,85 @@ function dci_get_posts_options( $post_type = 'post', $parent = false, $addnone=f
 }
 
 /**
+ * Testo di un contenuto nei campi con ricerca AJAX.
+ * L'ID rende unico il testo: pw_multiselect lo usa per riordinare le voci.
+ * @param WP_Post $post
+ * @return string testo semplice, da proteggere quando si stampa in HTML
+ */
+function dci_get_post_option_label( $post ) {
+    return sprintf( '%s - %s (%d)', html_entity_decode( $post->post_title, ENT_QUOTES ), get_post_type_labels( get_post_type_object( $post->post_type ) )->singular_name, $post->ID );
+}
+
+/**
+ * Opzioni di un campo con ricerca AJAX: solo i contenuti già salvati, gli altri arrivano dalla ricerca
+ * @param CMB2_Field $field
+ * @return array
+ */
+function dci_get_saved_post_options( $field ) {
+    $options = array();
+
+    foreach ( array_filter( (array) $field->value() ) as $id ) {
+        $post = get_post( $id );
+        if ( $post && post_type_exists( $post->post_type ) ) {
+            $options[ $post->ID ] = esc_html( dci_get_post_option_label( $post ) ); // CMB2 non protegge le etichette
+        }
+    }
+
+    return $options;
+}
+
+/**
+ * Attributi che attivano la ricerca AJAX di Select2 in un campo pw_select o pw_multiselect
+ * @param string[] $post_types
+ * @return array
+ */
+function dci_get_ajax_search_attributes( $post_types ) {
+    return array(
+        'data-ajax--url' => add_query_arg( array(
+            'action' => 'dci_cerca_contenuti',
+            'tipi' => implode( ',', $post_types ),
+            '_ajax_nonce' => wp_create_nonce( 'dci_cerca_contenuti' ),
+        ), admin_url( 'admin-ajax.php' ) ),
+        'data-ajax--delay' => 250,
+    );
+}
+
+/**
+ * Ricerca AJAX dei contenuti per titolo, nel formato atteso da Select2.
+ * Senza testo restituisce i più recenti.
+ */
+add_action( 'wp_ajax_dci_cerca_contenuti', 'dci_cerca_contenuti' );
+function dci_cerca_contenuti() {
+    check_ajax_referer( 'dci_cerca_contenuti' );
+
+    if ( ! current_user_can( 'manage_theme_options' ) ) {
+        wp_send_json_error( null, 403 );
+    }
+
+    $post_types = array_intersect(
+        explode( ',', sanitize_text_field( wp_unslash( $_GET['tipi'] ?? '' ) ) ),
+        array( 'evento', 'luogo', 'unita_organizzativa', 'documento_pubblico', 'servizio', 'notizia', 'dataset', 'page', 'sito_tematico', 'domanda_frequente' )
+    );
+
+    if ( ! $post_types ) {
+        wp_send_json_error( null, 400 );
+    }
+
+    $posts = get_posts( array(
+        'post_type'      => $post_types,
+        'posts_per_page' => 20,
+        's'              => sanitize_text_field( wp_unslash( $_GET['q'] ?? '' ) ),
+        'search_columns' => array( 'post_title' ),
+    ) );
+
+    wp_send_json( array(
+        'results' => array_map( function ( $post ) {
+            return array( 'id' => $post->ID, 'text' => dci_get_post_option_label( $post ) );
+        }, $posts ),
+    ) );
+}
+
+/**
  * tutte le pagine
  * @param false $parent
  * @param false $addnone

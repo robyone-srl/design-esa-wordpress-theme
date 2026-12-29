@@ -1,7 +1,7 @@
 <?php
 global $recurrence_index;
 
-$quanti_eventi_mostrare = dci_get_option('quanti_eventi_mostrare', 'homepage') ?: 3;
+$quanti_eventi_mostrare = ($args['quanti_eventi_mostrare'] ?? 0) ?: 3;
 
 $url_eventi = dci_get_template_page_url("page-templates/eventi.php");
 
@@ -9,7 +9,7 @@ $eventi_c = [];
 
 $oggi_t = time();
 
-$eventi = dci_get_eventi_calendar_array();
+$eventi = dci_get_eventi_calendar_array(30, ($args['tipi_evento'] ?? []) ?: []);
 usort($eventi, fn($a, $b) => $a['_dci_evento_data_orario_inizio'] <=> $b['_dci_evento_data_orario_inizio']);
 
 foreach($eventi as $evento){
@@ -21,12 +21,12 @@ $eventi_c = array_slice($eventi_c, 0, $quanti_eventi_mostrare);
 
 if(count($eventi_c)){
 ?>
-<section id="calendario">
+<section id="calendario<?= $args['suffisso_id'] ?? '' ?>">
 	<div class="section section-muted pb-90 pb-lg-50 px-lg-5 pt-0">
 		<div class="container">
 			<div class="row row-title pt-5 pt-lg-60 pb-3">
 				<div class="col-12 d-lg-flex justify-content-between">
-					<h2 class="mb-lg-0">Prossimi eventi</h2>
+					<h2 class="mb-lg-0"><?= esc_html(($args['titolo'] ?? '') ?: "Prossimi eventi") ?></h2>
 				</div>
 			</div>
 

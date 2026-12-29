@@ -425,8 +425,8 @@ if(!function_exists("dci_get_highlighted_posts")) {
 
 //calendario homepage
 if(!function_exists("dci_get_calendar")) {
-    function dci_get_calendar($days = 7){
-        $calendar = dci_create_calendar($days);
+    function dci_get_calendar($days = 7, $tipi_evento = []){
+        $calendar = dci_create_calendar($days, $tipi_evento);
         return $calendar;
     }
 }
@@ -510,7 +510,7 @@ function dci_get_empty_calendar_array($days) {
     return $calendar;
 }
 
-function dci_get_eventi_calendar_array($days = 30) {
+function dci_get_eventi_calendar_array($days = 30, $tipi_evento = []) {
     $args = array(
         'post_type' => 'evento',
         'fields' => 'ids',
@@ -529,6 +529,9 @@ function dci_get_eventi_calendar_array($days = 30) {
 		),
 	 )
     );
+    if ($tipi_evento) {
+        $args['tax_query'] = [['taxonomy' => 'tipi_evento', 'terms' => $tipi_evento]];
+    }
     $eventi = get_posts($args);
     $eventi_calendar_array = array();
 
@@ -580,8 +583,8 @@ function dci_get_eventi_calendar_array($days = 30) {
    return $results;
 }
 
-function dci_create_calendar($days = 7){
-    $eventi = dci_get_eventi_calendar_array();
+function dci_create_calendar($days = 7, $tipi_evento = []){
+    $eventi = dci_get_eventi_calendar_array(30, $tipi_evento);
     $calendar = dci_get_empty_calendar_array($days);
 
     foreach ($calendar as $key => &$giorno){
@@ -1451,6 +1454,124 @@ function dci_get_default_home_sections(){
         'valuta-servizio',
         'assistenza-contatti',
     ];
+}
+
+/**
+ * Sezioni della home, nell'ordine in cui vanno mostrate.
+ * Finché il nuovo elenco non viene salvato, le righe sono ricavate dalle vecchie opzioni.
+ * @return array[]
+ */
+function dci_get_home_sezioni() {
+    $sezioni = array_filter((array) dci_get_option('home_sezioni', 'homepage'), function ($sezione) {
+        return is_array($sezione) && !empty($sezione['sezione']);
+    });
+
+    if ($sezioni) {
+        return array_values($sezioni);
+    }
+
+    $hero = function ($prefisso) {
+        return [
+            'titolo' => $prefisso . 'title',
+            'immagine' => $prefisso . 'image',
+            'immagine_id' => $prefisso . 'image_id',
+            'descrizione' => $prefisso . 'description',
+            'pulsante_testo' => $prefisso . 'button_title',
+            'pulsante_link' => $prefisso . 'button_link',
+            'allineamento' => $prefisso . 'alignment',
+        ];
+    };
+
+    // Per ogni sezione, i campi della riga e le vecchie opzioni da cui ricavarli
+    $vecchie_opzioni = [
+        'hero' => $hero('hero_'),
+        'hero-chi-siamo' => $hero('hero_chi_siamo_'),
+        'notizie' => [
+            'notizia_evidenziata' => 'notizia_evidenziata',
+            'notizie_in_home' => 'notizie_in_home',
+            'giorni_per_filtro' => 'giorni_per_filtro',
+            'visualizzazione_notizie' => 'visualizzazione_notizie',
+        ],
+        'calendario' => [
+            'visualizzazione_eventi' => 'visualizzazione_eventi',
+            'quanti_eventi_mostrare' => 'quanti_eventi_mostrare',
+        ],
+        'siti-tematici' => ['siti_tematici' => 'siti_tematici'],
+        'domande-frequenti' => ['domande_frequenti' => 'domande_frequenti'],
+        'assistenza-contatti' => ['titolo' => 'titolo_assistenza_e_contatti'],
+    ];
+
+    $nomi = dci_get_option('home_sections', 'homepage') ?: dci_get_default_home_sections();
+
+    return array_map(function ($nome) use ($vecchie_opzioni) {
+        $sezione = ['sezione' => $nome];
+
+        foreach ($vecchie_opzioni[$nome] ?? [] as $campo => $opzione) {
+            $sezione[$campo] = dci_get_option($opzione, 'homepage') ?: '';
+        }
+
+        if ($nome === 'notizie') {
+            $evidenziata = $sezione['notizia_evidenziata'];
+            $sezione['notizia_evidenziata'] = is_array($evidenziata) ? reset($evidenziata) : '';
+            $sezione['notizie_in_home'] = $sezione['notizie_in_home'] ?: '0';
+        }
+
+        return $sezione;
+    }, array_values($nomi));
+}
+
+// La pagina di configurazione mostra le stesse righe usate dalla home, anche prima del primo salvataggio.
+add_filter('cmb2_override_home_sezioni_meta_value', 'dci_get_home_sezioni', 10, 0);
+
+/**
+ * Contenuti di una sezione Notizie della home.
+ * @param array $sezione riga restituita da dci_get_home_sezioni()
+ * @return array 'evidenza' (WP_Post|null) e 'notizie' (WP_Post[])
+ */
+function dci_get_home_notizie($sezione) {
+    $evidenza = empty($sezione['notizia_evidenziata']) ? null : get_post($sezione['notizia_evidenziata']);
+    if ($evidenza && $evidenza->post_status !== 'publish') {
+        $evidenza = null;
+    }
+
+    $quante = (int) ($sezione['notizie_in_home'] ?? 0);
+    if ($quante <= 0) {
+        return ['evidenza' => $evidenza, 'notizie' => []];
+    }
+
+    $escluse = $evidenza ? [$evidenza->ID] : [];
+
+    // Le notizie già visibili in "Contenuti in evidenza" non vanno ripetute.
+    if (in_array('contenuti-evidenza', array_column(dci_get_home_sezioni(), 'sezione'), true)) {
+        foreach (dci_get_option('schede_evidenza', 'homepage') ?: [] as $scheda) {
+            $scadenza = strtotime($scheda['expiration'] ?? '');
+            $scaduta = $scadenza && $scadenza <= time();
+
+            if (!$scaduta && ($scheda['tipo_evidenza'] ?? '') === 'content' && !empty($scheda['contenuto_evidenza'][0])) {
+                $escluse[] = $scheda['contenuto_evidenza'][0];
+            }
+        }
+    }
+
+    $query = [
+        'post_type'      => 'notizia',
+        'post_status'    => 'publish',
+        'posts_per_page' => $quante,
+        'orderby'        => 'date',
+        'order'          => 'DESC',
+        'exclude'        => $escluse,
+    ];
+
+    $giorni = (int) ($sezione['giorni_per_filtro'] ?? 0);
+    if ($giorni > 0) {
+        $query['date_query'] = [['after' => '-' . $giorni . ' day', 'inclusive' => true]];
+    }
+
+    if (!empty($sezione['tipi_notizia'])) {
+        $query['tax_query'] = [['taxonomy' => 'tipi_notizia', 'terms' => $sezione['tipi_notizia']]];
+    }
+
+    return ['evidenza' => $evidenza, 'notizie' => get_posts($query)];
 }
 
 function dci_get_evento_next_recurrence_timestamps($id)

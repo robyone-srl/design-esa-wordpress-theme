@@ -1,13 +1,13 @@
 <?php
-global $sito_tematico_id, $count, $location, $container_css_class;
+global $sito_tematico_id, $count, $container_css_class;
 
-$siti_tematici = dci_get_option('siti_tematici', $location??'homepage');
+$siti_tematici = $args['siti_tematici'] ?? [];
 if (is_array($siti_tematici) && count($siti_tematici)) {
 ?>
-<section id="siti-tematici" class="<?php echo $container_css_class; ?>">
+<section id="siti-tematici<?= $args['suffisso_id'] ?? '' ?>" class="<?php echo $container_css_class; ?>">
   <div class="container my-5">
     <div class="row">
-      <h2 class="mb-0">Siti tematici</h2>
+      <h2 class="mb-0"><?= esc_html(($args['titolo'] ?? '') ?: "Siti tematici") ?></h2>
     </div>
     <div class="pt-4 pt-lg-30">
       <div class="row gy-4">

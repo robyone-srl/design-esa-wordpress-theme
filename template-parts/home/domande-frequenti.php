@@ -1,13 +1,13 @@
 <?php
-global $domanda_frequente_id, $count, $location, $container_css_class;
+global $domanda_frequente_id, $count, $container_css_class;
 
-$domande_frequenti = dci_get_option('domande_frequenti', $location ?? 'homepage');
+$domande_frequenti = $args['domande_frequenti'] ?? [];
 if (is_array($domande_frequenti) && count($domande_frequenti)) {
 ?>
-<section id="domande-frequenti" class="<?php echo $container_css_class; ?>">
+<section id="domande-frequenti<?= $args['suffisso_id'] ?? '' ?>" class="<?php echo $container_css_class; ?>">
   <div class="container mb-4">
     <div class="row">
-      <h2 class="mb-0">Hai dubbi o domande?</h2>
+      <h2 class="mb-0"><?= esc_html(($args['titolo'] ?? '') ?: "Hai dubbi o domande?") ?></h2>
     </div>
     <div class="pt-4 pt-lg-30">
       <div class="row gy-4">

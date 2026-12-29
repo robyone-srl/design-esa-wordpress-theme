@@ -1,11 +1,11 @@
 <?php
 
-$hero_image = dci_get_option('hero_image', 'homepage') ?? false;
-$hero_title = dci_get_option('hero_title', 'homepage') ?? false;
-$hero_description = dci_get_option('hero_description', 'homepage') ?? false;
-$hero_button_title = dci_get_option('hero_button_title', 'homepage') ?? false;
-$hero_button_link = dci_get_option('hero_button_link', 'homepage') ?? false;
-$hero_align_center = dci_get_option('hero_alignment', 'homepage') == 'center';
+$hero_image = $args['immagine'] ?? '';
+$hero_title = $args['titolo'] ?? '';
+$hero_description = $args['descrizione'] ?? '';
+$hero_button_title = $args['pulsante_testo'] ?? '';
+$hero_button_link = $args['pulsante_link'] ?? '';
+$hero_align_center = ($args['allineamento'] ?? '') == 'center';
 
 if ($hero_button_link)
     $hero_button_title = $hero_button_title ?: "Scopri";

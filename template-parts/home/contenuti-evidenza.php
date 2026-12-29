@@ -9,13 +9,13 @@ if($schede_evidenza_opt != null){
 $schede_evidenza = array();
 
 foreach($schede_evidenza_opt as $scheda_evidenza) {
-	$type = $scheda_evidenza['tipo_evidenza'];
+	$type = $scheda_evidenza['tipo_evidenza'] ?? '';
 
     $expiration = strtotime($scheda_evidenza['expiration'] ?? '');
     $now = strtotime("now");
     if (($expiration != "") && ($expiration <= $now)) continue; 
 
-    if(($type == "content" && array_key_exists('contenuto_evidenza',$scheda_evidenza)) || ($type == "taxonomy_term" && array_key_exists('termine_evidenza',$scheda_evidenza))) {
+    if(($type == "content" && !empty($scheda_evidenza['contenuto_evidenza'])) || ($type == "taxonomy_term" && !empty($scheda_evidenza['termine_evidenza']))) {
         $schede_evidenza[] = $scheda_evidenza;
     }
 }

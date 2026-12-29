@@ -30,11 +30,25 @@ function dci_register_pagina_home_options(){
         'type' => 'title',
     ) );
 
-    $home_options->add_field(array(
-        'id' => $prefix . 'home_sections',
-        'name'        => __( 'Sezioni della home', 'design_comuni_italia' ),
-        'desc' => __( 'Scegli quali sezioni mostrare nella home e in quale ordine. Eliminando tutte le opzioni e poi salvando, la scelta verrà reimpostata.' , 'design_comuni_italia' ),
-        'type' => 'pw_multiselect',
+    $sezioni_group_id = $home_options->add_field( array(
+        'id' => $prefix . 'home_sezioni',
+        'type' => 'group',
+        'desc' => __( 'Scegli quali sezioni mostrare nella home e in quale ordine. Le sezioni Hero, Notizie, Eventi, Siti tematici e Domande frequenti possono essere aggiunte più volte, ognuna con i propri dati; le altre vengono mostrate una volta sola.' , 'design_comuni_italia' ),
+        'repeatable' => true,
+        'options' => array(
+            'group_title' => __( 'Sezione {#}', 'design_comuni_italia' ),
+            'add_button' => __( 'Aggiungi una sezione', 'design_comuni_italia' ),
+            'remove_button' => __( 'Rimuovi la sezione', 'design_comuni_italia' ),
+            'sortable' => true,
+            'closed' => true,
+        ),
+    ) );
+
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'sezione',
+        'name' => __( 'Sezione', 'design_comuni_italia' ),
+        'type' => 'select',
+        'show_option_none' => __( 'Scegli una sezione', 'design_comuni_italia' ),
         'options' => array(
             'hero' => 'Hero Copertina',
             'hero-chi-siamo' => 'Hero Chi siamo',
@@ -51,117 +65,193 @@ function dci_register_pagina_home_options(){
             'valuta-servizio' => 'Valutazione del servizio',
             'assistenza-contatti' => 'Assistenza e contatti'
         ),
-        'default' => dci_get_default_home_sections()
     ) );
 
-    $home_options->add_field( array(
-        'id' => $prefix . 'hero_section_title',
-        'name'        => __( 'Sezione Hero di copertina', 'design_comuni_italia' ),
-        'desc' => __( 'Configurazione immagine all\'inizio della home' , 'design_comuni_italia' ),
-        'type' => 'title',
+    $solo_notizie = array(
+        'data-conditional-id' => $prefix . 'sezione',
+        'data-conditional-value' => 'notizie',
+    );
+
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'titolo',
+        'name' => __( 'Titolo', 'design_comuni_italia' ),
+        'desc' => __( 'Se vuoto, viene usato il titolo predefinito della sezione' , 'design_comuni_italia' ),
+        'type' => 'text',
+        'attributes' => array(
+            'data-conditional-id' => $prefix . 'sezione',
+            'data-conditional-value' => 'hero hero-chi-siamo notizie calendario siti-tematici domande-frequenti assistenza-contatti',
+        ),
     ) );
 
-    $home_options->add_field( array(
-        'id'    => $prefix . 'hero_image',
-        'name' => __('Immagine di sfondo', 'design_comuni_italia' ),
+    $solo_hero = array(
+        'data-conditional-id' => $prefix . 'sezione',
+        'data-conditional-value' => 'hero hero-chi-siamo',
+    );
+
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'immagine',
+        'name' => __( 'Immagine di sfondo', 'design_comuni_italia' ),
         'desc' => __( 'L\'immagine che viene visualizzata come "copertina"' , 'design_comuni_italia' ),
         'type' => 'file',
         'query_args' => array(
             'type' => array(
                 'image/*',
-        ))
-    ));
-
-    $home_options->add_field( array(
-        'id' => $prefix . 'hero_title',
-        'name'        => __( 'Titolo', 'design_comuni_italia' ),
-        'type'    => 'text',
+        )),
+        'attributes' => $solo_hero,
     ) );
 
-    $home_options->add_field( array(
-        'id' => $prefix . 'hero_description',
-        'name'        => __( 'Descrizione', 'design_comuni_italia' ),
-        'type'    => 'textarea',
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'descrizione',
+        'name' => __( 'Descrizione', 'design_comuni_italia' ),
+        'type' => 'textarea',
+        'attributes' => $solo_hero,
     ) );
 
-    $home_options->add_field( array(
-        'id' => $prefix . 'hero_button_title',
-        'name'        => __( 'Contenuto pulsante', 'design_comuni_italia' ),
-        'type'    => 'text',
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'pulsante_testo',
+        'name' => __( 'Contenuto pulsante', 'design_comuni_italia' ),
+        'type' => 'text',
+        'attributes' => $solo_hero,
     ) );
-    
-    $home_options->add_field( array(
-        'id' => $prefix . 'hero_button_link',
-        'name'        => __( 'URL pulsante', 'design_comuni_italia' ),
-        'type'    => 'text',
+
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'pulsante_link',
+        'name' => __( 'URL pulsante', 'design_comuni_italia' ),
+        'type' => 'text',
+        'attributes' => $solo_hero,
     ) );
-    
-    $home_options->add_field( array(
-        'id' => $prefix . 'hero_alignment',
-        'name'        => __( 'Allineamento', 'design_comuni_italia' ),
-        'type'    => 'radio_inline',
+
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'allineamento',
+        'name' => __( 'Allineamento', 'design_comuni_italia' ),
+        'type' => 'select',
         'options' => array(
-            'left' => __( 'Sinistra', 'cmb2' ),
-            'center'   => __( 'Centro', 'cmb2' ),
+            'left' => __( 'Sinistra', 'design_comuni_italia' ),
+            'center' => __( 'Centro', 'design_comuni_italia' ),
         ),
         'default' => 'left',
-    ) );
-    
-
-	
-	$home_options->add_field( array(
-        'id' => $prefix . 'hero_chi_siamo_section_title',
-        'name'        => __( 'Sezione Hero Chi siamo', 'design_comuni_italia' ),
-        'desc' => __( 'Configurazione banner di presentazione dell\'Ente con link a luoghi e servizi' , 'design_comuni_italia' ),
-        'type' => 'title',
+        'attributes' => $solo_hero,
     ) );
 
-    $home_options->add_field( array(
-        'id'    => $prefix . 'hero_chi_siamo_image',
-        'name' => __('Immagine di sfondo', 'design_comuni_italia' ),
-        'desc' => __( 'L\'immagine che viene visualizzata come "copertina"' , 'design_comuni_italia' ),
-        'type' => 'file',
-        'query_args' => array(
-            'type' => array(
-                'image/*',
-        ))
-    ));
-
-    $home_options->add_field( array(
-        'id' => $prefix . 'hero_chi_siamo_title',
-        'name'        => __( 'Titolo', 'design_comuni_italia' ),
-        'type'    => 'text',
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'tipi_notizia',
+        'name' => __( 'Tipi di notizia', 'design_comuni_italia' ),
+        'desc' => __( 'Mostra solo le notizie dei tipi scelti. Se vuoto, vengono mostrate tutte' , 'design_comuni_italia' ),
+        'type' => 'pw_multiselect',
+        'options' => dci_get_terms_options('tipi_notizia'),
+        'attributes' => $solo_notizie,
     ) );
 
-    $home_options->add_field( array(
-        'id' => $prefix . 'hero_chi_siamo_description',
-        'name'        => __( 'Descrizione', 'design_comuni_italia' ),
-        'type'    => 'textarea',
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'notizia_evidenziata',
+        'name' => __( 'Notizia in primo piano', 'design_comuni_italia' ),
+        'desc' => __( 'Seleziona una notizia da mostrare in apertura della sezione' , 'design_comuni_italia' ),
+        'type' => 'pw_select',
+        'options_cb' => 'dci_get_saved_post_options',
+        'attributes' => $solo_notizie + dci_get_ajax_search_attributes( array('notizia') ),
     ) );
 
-    $home_options->add_field( array(
-        'id' => $prefix . 'hero_chi_siamo_button_title',
-        'name'        => __( 'Contenuto pulsante', 'design_comuni_italia' ),
-        'type'    => 'text',
-    ) );
-    
-    $home_options->add_field( array(
-        'id' => $prefix . 'hero_chi_siamo_button_link',
-        'name'        => __( 'URL pulsante', 'design_comuni_italia' ),
-        'type'    => 'text',
-    ) );
-    
-    $home_options->add_field( array(
-        'id' => $prefix . 'hero_chi_siamo_alignment',
-        'name'        => __( 'Allineamento', 'design_comuni_italia' ),
-        'type'    => 'radio_inline',
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'notizie_in_home',
+        'name' => __( 'Numero notizie da mostrare', 'design_comuni_italia' ),
+        'desc' => __( 'Seleziona il numero di notizie da mostrare in homepage (automatico, in base a data di pubblicazione decrescente)' , 'design_comuni_italia' ),
+        'type' => 'select',
+        'default' => '3',
         'options' => array(
-            'left' => __( 'Sinistra', 'cmb2' ),
-            'center'   => __( 'Centro', 'cmb2' ),
+            '0' => '0',
+            '3' => '3',
+            '6' => '6',
         ),
-        'default' => 'left',
+        'attributes' => $solo_notizie,
     ) );
-	
+
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'giorni_per_filtro',
+        'name' => __( 'Giorni da considerare come filtro novità', 'design_comuni_italia' ),
+        'desc' => '<br>' . __( 'Se compilato con un numero di giorni maggiore di 0, verranno mostrate solo le notizie pubblicate da meno di X giorni dalla data odierna' , 'design_comuni_italia' ),
+        'type' => 'text_small',
+        'attributes' => $solo_notizie + array(
+            'type' => 'number',
+            'pattern' => '\d*',
+            'min' => 0,
+        ),
+    ) );
+
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'visualizzazione_notizie',
+        'name' => __( 'Visualizzazione notizie', 'design_comuni_italia' ),
+        'desc' => __( 'Scegli se mostrare le notizie nel modo classico (notizia in primo piano grande + card notizie appena sotto) oppure un carousel (presentazione di slide) con la notizia in primo piano e successivamente le ultime notizie' , 'design_comuni_italia' ),
+        'type' => 'select',
+        'options' => array(
+            '' => __( 'Classica', 'design_comuni_italia' ),
+            'carousel' => __( 'Carousel', 'design_comuni_italia' ),
+        ),
+        'attributes' => $solo_notizie,
+    ) );
+
+    $solo_eventi = array(
+        'data-conditional-id' => $prefix . 'sezione',
+        'data-conditional-value' => 'calendario',
+    );
+
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'tipi_evento',
+        'name' => __( 'Tipi di evento', 'design_comuni_italia' ),
+        'desc' => __( 'Mostra solo gli eventi dei tipi scelti. Se vuoto, vengono mostrati tutti' , 'design_comuni_italia' ),
+        'type' => 'pw_multiselect',
+        'options' => dci_get_terms_options('tipi_evento'),
+        'attributes' => $solo_eventi,
+    ) );
+
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'visualizzazione_eventi',
+        'name' => __( 'Visualizzazione eventi', 'design_comuni_italia' ),
+        'desc' => __( 'Scegli se mostrare i prossimi eventi organizzati per giorni o uno dopo l\'altro' , 'design_comuni_italia' ),
+        'type' => 'select',
+        'options' => array(
+            '' => __( 'Per giorni', 'design_comuni_italia' ),
+            'in-lista' => __( 'In lista, uno dopo l\'altro', 'design_comuni_italia' ),
+        ),
+        'attributes' => $solo_eventi,
+    ) );
+
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'quanti_eventi_mostrare',
+        'name' => __( 'Numero eventi da mostrare', 'design_comuni_italia' ),
+        'desc' => __( 'Vale solo per la visualizzazione in lista' , 'design_comuni_italia' ),
+        'type' => 'select',
+        'default' => '3',
+        'options' => array(
+            '3' => '3',
+            '6' => '6',
+        ),
+        'attributes' => $solo_eventi,
+    ) );
+
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'siti_tematici',
+        'name' => __( 'Siti tematici', 'design_comuni_italia' ),
+        'desc' => __( 'Selezionare i siti tematici di cui visualizzare la card' , 'design_comuni_italia' ),
+        'type' => 'pw_multiselect',
+        'options_cb' => 'dci_get_saved_post_options',
+        'attributes' => array(
+            'data-conditional-id' => $prefix . 'sezione',
+            'data-conditional-value' => 'siti-tematici',
+        ) + dci_get_ajax_search_attributes( array('sito_tematico') ),
+    ) );
+
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'domande_frequenti',
+        'name' => __( 'Domande frequenti', 'design_comuni_italia' ),
+        'desc' => __( 'Selezionare le domande frequenti di cui visualizzare la card' , 'design_comuni_italia' ),
+        'type' => 'pw_multiselect',
+        'options_cb' => 'dci_get_saved_post_options',
+        'attributes' => array(
+            'data-conditional-id' => $prefix . 'sezione',
+            'data-conditional-value' => 'domande-frequenti',
+        ) + dci_get_ajax_search_attributes( array('domanda_frequente') ),
+    ) );
+
     $home_options->add_field( array(
         'id' => $prefix . 'contenuti_evidenziati_title',
         'name'        => __( 'Sezione Contenuti in Evidenza', 'design_comuni_italia' ),
@@ -171,67 +261,6 @@ function dci_register_pagina_home_options(){
 
     
     
-    $home_options->add_field( array(
-        'id' => $prefix . 'visualizzazione_notizie',
-        'name'        => __( 'Visualizzazione notizie', 'design_comuni_italia' ),
-        'desc' => __( 'Scegli se mostrare le notizie nel modo classico (notizia in primo piano grande + card notizie appena sotto) oppure un carousel (presentazione di slide) con la notizia in primo piano e successivamente le ultime notizie' , 'design_comuni_italia' ),
-        'type'    => 'radio_inline',
-        'options' => array(
-            '' => __( 'Classica', 'cmb2' ),
-            'carousel'   => __( 'Carousel', 'cmb2' ),
-        ),
-        'default' => '',
-    ) );
-
-    $home_options->add_field( array(
-            'name' => __('Notizia in primo piano', 'design_comuni_italia'),
-            'desc' => __('Seleziona una notizia da mostrare in apertura in pagina iniziale', 'design_comuni_italia'),
-            'id' => $prefix . 'notizia_evidenziata',
-            'type'    => 'custom_attached_posts',
-            'column'  => true, // Output in the admin post-listing as a custom column. https://github.com/CMB2/CMB2/wiki/Field-Parameters#column
-            'options' => array(
-                'show_thumbnails' => false, // Show thumbnails on the left
-                'filter_boxes'    => true, // Show a text box for filtering the results
-                'query_args'      => array(
-                    'posts_per_page' => -1,
-                    'post_type'      => array('notizia'),
-                ), // override the get_posts args
-            ),
-            'attributes' => array(
-                'data-max-items' => 1, //change the value here to how many posts may be attached.
-            ),
-        )
-    );
-
-    $home_options->add_field(array(
-        'id' => $prefix . 'notizie_in_home',
-        'name' => __('Numero notizie da mostrare', 'design_comuni_italia'),
-        'desc' => __('Seleziona il numero di notizie da mostrare in homepage (automatico, in base a data di pubblicazione decrescente)', 'design_comuni_italia'),
-        'type' => 'radio_inline',
-        'default' => 0,
-        'options' => array(
-            0 => __(0, 'design_comuni_italia'),
-            3 => __(3, 'design_comuni_italia'),
-            6 => __(6, 'design_comuni_italia'),
-        ),
-        'attributes' => array(
-            'data-conditional-value' => "false",
-        ),
-    ));
-
-
-    $home_options->add_field( array(
-        'id' => $prefix . 'giorni_per_filtro',
-        'name' => 'Giorni da considerare come filtro novit&agrave',
-        'desc' => '<br>Se compilato con un numero di giorni maggiore di 0, verranno mostrate solo le notizie pubblicate da meno di X giorni dalla data odierna',
-        'type' => 'text_small',
-        'attributes' => array(
-            'type' => 'number',
-            'pattern' => '\d*',
-            'min' => 0,
-        ),
-    ) );
-
     /*
     $home_options->add_field( array(
 		    'name'        => __('Schede in evidenza', 'design_comuni_italia'),
@@ -272,7 +301,7 @@ function dci_register_pagina_home_options(){
         'id' => $prefix . 'tipo_evidenza',
         'name'        => __( 'Tipo di evidenza', 'design_comuni_italia' ),
         'desc' => __( 'Scegli se scegliere un contenuto o un termine di tassonomia' , 'design_comuni_italia' ),
-        'type'    => 'radio_inline',
+        'type'    => 'select', // un radio perderebbe la scelta spostando le schede
         'options' => array(
             'content' => __( 'Contenuto', 'cmb2' ),
             'taxonomy_term'   => __( 'Termine tassonomia', 'cmb2' ),
@@ -296,21 +325,13 @@ function dci_register_pagina_home_options(){
        		'name'        => __('Contenuto', 'design_comuni_italia'),
 		    'desc' => __( 'Definisci il contenuto da mettere in evidenza' , 'design_comuni_italia' ),
             'id' => $prefix . 'contenuto_evidenza',
-            'type'    => 'custom_attached_posts',
-            'column'  => true, // Output in the admin post-listing as a custom column. https://github.com/CMB2/CMB2/wiki/Field-Parameters#column
-            'options' => array(
-                'show_thumbnails' => false, // Show thumbnails on the left
-                'filter_boxes'    => true, // Show a text box for filtering the results
-                'query_args'      => array(
-                    'posts_per_page' => -1,
-                    'post_type'      => array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia','dataset','page'),
-                ), // override the get_posts args
-            ),
+            'type'    => 'pw_multiselect',
+            'options_cb' => 'dci_get_saved_post_options',
             'attributes' => array(
-                'data-max-items' => 1, //change the value here to how many posts may be attached.
-				'data-conditional-id'    => $prefix.'tipo_evidenza',
-				'data-conditional-value' => "content",
-        	),
+                'data-maximum-selection-length' => 1,
+                'data-conditional-id'    => $prefix.'tipo_evidenza',
+                'data-conditional-value' => "content",
+            ) + dci_get_ajax_search_attributes( array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia','dataset','page') ),
     ) );
 	
     $home_options->add_group_field( $contents_group_id, array(
@@ -345,74 +366,6 @@ function dci_register_pagina_home_options(){
     );
 	*/
     
-    $home_options->add_field( array(
-        'id' => $prefix . 'eventi_title',
-        'name'        => __( 'Sezione Eventi', 'design_comuni_italia' ),
-        'desc' => __( 'Configurazione sezione Eventi.' , 'design_comuni_italia' ),
-        'type' => 'title',
-    ) );
-
-	
-    $home_options->add_field( array(
-        'id' => $prefix . 'visualizzazione_eventi',
-        'name'        => __( 'Visualizzazione eventi', 'design_comuni_italia' ),
-        'desc' => __( 'Scegli se mostrare i prossimi eventi organizzati per giorni o uno dopo l\'altro' , 'design_comuni_italia' ),
-        'type'    => 'radio_inline',
-        'options' => array(
-            '' => __( 'Per giorni', 'cmb2' ),
-            'in-lista'   => __( 'In lista, uno dopo l\'altro', 'cmb2' ),
-        ),
-        'default' => '',
-    ) );
-    
-    $home_options->add_field(array(
-        'id' => $prefix . 'quanti_eventi_mostrare',
-        'name' => __('Lista eventi nella home', 'design_comuni_italia'),
-        'desc' => __('Seleziona il numero di eventi da mostrare in homepage.', 'design_comuni_italia'),
-        'type' => 'radio_inline',
-        'default' => 3,
-        'options' => array(
-            3 => __(3, 'design_comuni_italia'),
-            6 => __(6, 'design_comuni_italia'),
-        ),
-        'attributes' => array(
-			'data-conditional-id'    => $prefix.'visualizzazione_eventi',
-			'data-conditional-value' => "in-lista",
-        ),
-    ));
-
-    //sezione Siti Tematici
-    $home_options->add_field( array(
-        'id' => $prefix . 'siti_tematici_title',
-        'name'        => __( 'Sezione Siti Tematici', 'design_comuni_italia' ),
-        'desc' => __( 'Configurazione sezione Siti Tematici.' , 'design_comuni_italia' ),
-        'type' => 'title',
-    ) );
-
-    $home_options->add_field( array(
-        'id' => $prefix . 'siti_tematici',
-        'name'        => __( 'Sito Tematico ', 'design_comuni_italia' ),
-        'desc' => __( 'Selezionare il sito tematico di cui visualizzare la Card' , 'design_comuni_italia' ),
-        'type'    => 'pw_multiselect',
-        'options' => dci_get_posts_options('sito_tematico'),
-    ) );
-
-    //sezione Domande Frequenti
-    $home_options->add_field( array(
-        'id' => $prefix . 'domande_frequenti_title',
-        'name'        => __( 'Sezione Domande Frequenti', 'design_comuni_italia' ),
-        'desc' => __( 'Configurazione sezione Domande Frequenti.' , 'design_comuni_italia' ),
-        'type' => 'title',
-    ) );
-
-    $home_options->add_field( array(
-        'id' => $prefix . 'domande_frequenti',
-        'name'        => __( 'Domande Frequenti', 'design_comuni_italia' ),
-        'desc' => __( 'Selezionare le domande frequenti di cui visualizzare la card' , 'design_comuni_italia' ),
-        'type'    => 'pw_multiselect',
-        'options' => dci_get_posts_options('domanda_frequente'),
-    ) );
-
     //sezione Argomenti
     $home_options->add_field( array(
         'id' => $prefix . 'argomenti_title',
@@ -450,16 +403,9 @@ function dci_register_pagina_home_options(){
             'name' => __('<h5>Selezione contenuti</h5>', 'design_comuni_italia'),
             'desc' => __('Seleziona i contenuti da mostrare nella Card dell\'Argomento. ', 'design_comuni_italia'),
             'id' => $prefix . 'argomento_1_contenuti',
-            'type'    => 'custom_attached_posts',
-            'column'  => true, // Output in the admin post-listing as a custom column. https://github.com/CMB2/CMB2/wiki/Field-Parameters#column
-            'options' => array(
-                'show_thumbnails' => false, // Show thumbnails on the left
-                'filter_boxes'    => true, // Show a text box for filtering the results
-                'query_args'      => array(
-                    'posts_per_page' => -1,
-                    'post_type'      => array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia'),
-                ), // override the get_posts args
-            )
+            'type'    => 'pw_multiselect',
+            'options_cb' => 'dci_get_saved_post_options',
+            'attributes' => dci_get_ajax_search_attributes( array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia') ),
         )
     );
 
@@ -490,16 +436,9 @@ function dci_register_pagina_home_options(){
             'name' => __('<h5>Selezione contenuti</h5>', 'design_comuni_italia'),
             'desc' => __('Seleziona i contenuti da mostrare nella Card dell\'Argomento. ', 'design_comuni_italia'),
             'id' => $prefix . 'argomento_2_contenuti',
-            'type'    => 'custom_attached_posts',
-            'column'  => true, // Output in the admin post-listing as a custom column. https://github.com/CMB2/CMB2/wiki/Field-Parameters#column
-            'options' => array(
-                'show_thumbnails' => false, // Show thumbnails on the left
-                'filter_boxes'    => true, // Show a text box for filtering the results
-                'query_args'      => array(
-                    'posts_per_page' => -1,
-                    'post_type'      => array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia'),
-                ), // override the get_posts args
-            )
+            'type'    => 'pw_multiselect',
+            'options_cb' => 'dci_get_saved_post_options',
+            'attributes' => dci_get_ajax_search_attributes( array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia') ),
         )
     );
 
@@ -530,16 +469,9 @@ function dci_register_pagina_home_options(){
             'name' => __('<h5>Selezione contenuti</h5>', 'design_comuni_italia'),
             'desc' => __('Seleziona i contenuti da mostrare nella Card dell\'Argomento. ', 'design_comuni_italia'),
             'id' => $prefix . 'argomento_3_contenuti',
-            'type'    => 'custom_attached_posts',
-            'column'  => true, // Output in the admin post-listing as a custom column. https://github.com/CMB2/CMB2/wiki/Field-Parameters#column
-            'options' => array(
-                'show_thumbnails' => false, // Show thumbnails on the left
-                'filter_boxes'    => true, // Show a text box for filtering the results
-                'query_args'      => array(
-                    'posts_per_page' => -1,
-                    'post_type'      => array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia'),
-                ), // override the get_posts args
-            )
+            'type'    => 'pw_multiselect',
+            'options_cb' => 'dci_get_saved_post_options',
+            'attributes' => dci_get_ajax_search_attributes( array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia') ),
         )
     );
 
@@ -553,10 +485,4 @@ function dci_register_pagina_home_options(){
         'remove_default' => 'true',
     ) );
 
-    
-    $home_options->add_field( array(
-        'id' => $prefix . 'titolo_assistenza_e_contatti',
-        'name'        => __( 'Titolo sezione Assistenza e contatti', 'design_comuni_italia' ),
-        'type'    => 'text',
-    ) );
 }

@@ -1,5 +1,5 @@
 <?php
-$calendario = dci_get_calendar(30);
+$calendario = dci_get_calendar(30, ($args['tipi_evento'] ?? []) ?: []);
 $date = array_keys((array)$calendario);
 
 $fisrt_date = explode("-", $date[0]);
@@ -25,12 +25,12 @@ $url_eventi = dci_get_template_page_url("page-templates/eventi.php");
 
 if($total_eventi>0){
 ?>
-<section id="calendario">
+<section id="calendario<?= $args['suffisso_id'] ?? '' ?>">
 	<div class="section section-muted pb-90 pb-lg-50 px-lg-5 pt-0">
 		<div class="container">
 			<div class="row row-title pt-5 pt-lg-60 pb-3">
 				<div class="col-12 d-lg-flex justify-content-between">
-					<h2 class="mb-lg-0">Prossimi eventi</h2>
+					<h2 class="mb-lg-0"><?= esc_html(($args['titolo'] ?? '') ?: "Prossimi eventi") ?></h2>
 				</div>
 			</div>
 			<div class="row row-calendar">

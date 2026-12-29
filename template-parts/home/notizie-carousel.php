@@ -1,34 +1,26 @@
 <?php
-// Per mostrare la notizia in evidenza
-$post_id = dci_get_option('notizia_evidenziata', 'homepage', true)[0] ?? null;
+['evidenza' => $post_evidenza, 'notizie' => $posts] = dci_get_home_notizie($args);
+$titolo = $args['titolo'] ?? '';
+$suffisso_id = $args['suffisso_id'] ?? '';
 
-// schede evidenziate, per escludere dalla query le notizie già evidenziate
-$schede = dci_get_option('schede_evidenziate', 'homepage') ?: [];
-
-//Notizie in homepage
-$posts = [];
-$notizie_in_home = dci_get_option('notizie_in_home', 'homepage');
-if ($notizie_in_home && $notizie_in_home > 0) {
-    $args  = array(
-        'post_type'      => 'notizia',
-        'post_status'    => 'publish',
-        'posts_per_page' => $notizie_in_home,
-        'orderby'        => 'date',
-        'order'          => 'DESC',
-        'exclude'        => [...($post_id ? [$post_id] : []), ...$schede],
-    );
-    $posts = get_posts($args);
-    //$post  = array_shift( $posts  );
+if ($post_evidenza) {
+    array_unshift($posts, $post_evidenza);
 }
 
-if ($post_id) {
-    array_unshift($posts, get_post($post_id));
-}
-
-if($posts && is_array($posts) && count($posts) > 0) {
+if ($posts) {
 ?>
-<section id="notizie">
-	<h2 id="primo-piano-news" class="visually-hidden">Notizie in primo piano</h2>
+<section id="notizie<?= $suffisso_id ?>">
+	<?php if ($titolo) { ?>
+	<div class="container">
+		<div class="row row-title pt-30 pt-lg-60 pb-3">
+			<div class="col-12">
+				<h2 id="primo-piano-news<?= $suffisso_id ?>" class="mb-lg-0"><?= esc_html($titolo) ?></h2>
+			</div>
+		</div>
+	</div>
+	<?php } else { ?>
+	<h2 id="primo-piano-news<?= $suffisso_id ?>" class="visually-hidden">Notizie in primo piano</h2>
+	<?php } ?>
 	<div class="container px-0">
 		<div class="it-carousel-wrapper it-carousel-landscape-abstract splide mw-100" data-bs-carousel-splide>
 			<div class="splide__track pt-0 px-0">

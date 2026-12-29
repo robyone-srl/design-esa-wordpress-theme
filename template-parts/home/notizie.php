@@ -1,87 +1,35 @@
 <?php
 global $scheda;
 
-$giorni_per_filtro = dci_get_option("giorni_per_filtro", "homepage");
-$data_limite_filtro = strtotime("-". $giorni_per_filtro . " day");
-
-$post_evidenza = null;
-
-// Per mostrare la notizia più recente
-$post_evidenza_id = dci_get_option('notizia_evidenziata', 'homepage', true)[0] ?? null;
-if ($post_evidenza_id) {
-    $post_evidenza = get_post($post_evidenza_id);
-	if ($post_evidenza->post_status != "publish") {
-		$post_evidenza_id = null;
-		$post_evidenza = null;
-	}
-}
-
-// schede evidenziate, per escludere dalla query le notizie già evidenziate
-$schede = dci_get_option('schede_evidenziate', 'homepage') ?: [];
-
-//Notizie in homepage
-$posts = null;
-$notizie_in_home = dci_get_option('notizie_in_home', 'homepage');
-
-if ($notizie_in_home && $notizie_in_home > 0) {
-    $exclude = $schede;
-
-    if ($post_evidenza_id) {
-        $exclude[] = $post_evidenza_id;
-    }
-
-    $args  = array(
-        'post_type'      => 'notizia',
-        'post_status'    => 'publish',
-        'posts_per_page' => $notizie_in_home,
-        'orderby'        => 'date',
-        'order'          => 'DESC',
-        'exclude'        => $exclude,
-    );
-
-    if($giorni_per_filtro != "" && $giorni_per_filtro > 0) {
-        $filter = array(
-                'date_query' => array(
-            		array(
-						'after' => '-'. $giorni_per_filtro . ' day',
-                		'inclusive' => true,
-            		),
-            	),
-        );
-		$args = array_merge($args,$filter);       	
-    }
-
-    $posts = get_posts($args);
-}
-
-//$arrdata           = dci_get_data_pubblicazione_arr("data_pubblicazione", '_dci_notizia_', $post->ID);
-//$monthName         = date_i18n('M', mktime(0, 0, 0, $arrdata[1], 10));
-//$descrizione_breve = dci_get_meta("descrizione_breve", '_dci_notizia_', $post->ID);
-//$argomenti         = dci_get_meta("argomenti", '_dci_notizia_', $post->ID);
+['evidenza' => $post_evidenza, 'notizie' => $posts] = dci_get_home_notizie($args);
+$titolo = $args['titolo'] ?? '';
+$suffisso_id = $args['suffisso_id'] ?? '';
+$tipi = empty($args['tipi_notizia']) ? [] : $args['tipi_notizia'];
+$tipo = count($tipi) === 1 ? get_term(reset($tipi), 'tipi_notizia') : null;
 
 $overlapping = "";
 
-
-if ($post_evidenza_id || ($posts && is_array($posts) && count($posts) > 0)) {
+if ($post_evidenza || $posts) {
 ?>
-<section id="notizie">
+<section id="notizie<?= $suffisso_id ?>">
     <!-- Tag section is opened in home.php -->
     <div class="section-content mb-5">
         <div class="container">
-            <?php if ($post_evidenza_id) {
-                ?> <h2 id="novita-in-evidenza" class="visually-hidden">Novità in evidenza</h2> <?php
+            <?php if ($titolo || !$post_evidenza) { ?>
+                <div class="row row-title pt-30 pt-lg-60 pb-3">
+                    <div class="col-12 d-lg-flex justify-content-between">
+                        <h2 id="ultime-news<?= $suffisso_id ?>" class="mb-lg-0"><?= esc_html($titolo ?: 'Ultime notizie') ?></h2>
+                    </div>
+                </div>
+            <?php } else { ?>
+                <h2 id="novita-in-evidenza<?= $suffisso_id ?>" class="visually-hidden">Novità in evidenza</h2>
+            <?php }
+            if ($post_evidenza) {
                 $overlapping = "card-overlapping";
-				$post = $post_evidenza;
+                $post = $post_evidenza;
                 get_template_part("template-parts/home/notizia-hero");
             }
-            if ($posts && is_array($posts) && count($posts) > 0) { ?>
-                <?php if (!$post_evidenza_id) { ?>
-                    <div class="row row-title pt-30 pt-lg-60 pb-3">
-                        <div class="col-12 d-lg-flex justify-content-between">
-                            <h2 id="ultime-news" class="mb-lg-0">Ultime notizie</h2>
-                        </div>
-                    </div>
-                <?php } ?>
+            if ($posts) { ?>
                 <div class="row mb-2">
                     <div class="card-wrapper <?php echo $overlapping; ?> card-teaser-wrapper card-teaser-wrapper-equal card-teaser-block-3">
                         <?php
@@ -95,8 +43,9 @@ if ($post_evidenza_id || ($posts && is_array($posts) && count($posts) > 0)) {
                     </div>
                 </div>
                 <div class="d-flex justify-content-start">
-                    <a class="btn btn-outline-primary full-mb" href="<?php echo dci_get_template_page_url("page-templates/novita.php"); ?>">
-                       Tutte le novità
+                    <a class="btn btn-outline-primary full-mb" href="<?= esc_url($tipo instanceof WP_Term ? get_term_link($tipo) : (dci_get_template_page_url("page-templates/novita.php") ?? "")) ?>">
+                       Tutte le novità<?= $tipo instanceof WP_Term ? ': ' . esc_html($tipo->name) : '' ?>
+
                             <svg class="icon icon-primary icon-xs ml-10">
                                 <use xlink:href="#it-arrow-right"></use>
                             </svg>

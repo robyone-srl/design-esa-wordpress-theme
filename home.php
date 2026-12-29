@@ -8,26 +8,24 @@
  * @package Design_Comuni_Italia
  */
 
-$visualizzazione_eventi = dci_get_option('visualizzazione_eventi', 'homepage') ?? '';
-$visualizzazione_notizie = dci_get_option('visualizzazione_notizie', 'homepage') ?? '';
-$home_sections = dci_get_option('home_sections', 'homepage') ?: dci_get_default_home_sections();
+$home_sezioni = dci_get_home_sezioni();
 $contatti_p_cont = dci_get_option("contattaci_contenuto", 'footer');
 
 
-function get_section($name) 
+function get_section($name, $args = []) 
 {
     $visualizza_contatto = dci_get_option('visualizzaContatto', 'footer');
 
-    global $visualizzazione_eventi, $visualizzazione_notizie, $sfondo_grigio, $messages;
+    global $sfondo_grigio, $messages;
     switch ($name) {
         case 'hero':
-            get_template_part("template-parts/home/hero");
+            get_template_part("template-parts/home/hero", null, $args);
             break;
         case 'hero-chi-siamo':
-            get_template_part("template-parts/home/hero-chi-siamo");
+            get_template_part("template-parts/home/hero-chi-siamo", null, $args);
             break;
         case 'notizie':
-            get_template_part("template-parts/home/notizie", $visualizzazione_notizie);
+            get_template_part("template-parts/home/notizie", $args['visualizzazione_notizie'] ?? '', $args);
             break;
         case 'contenuti-evidenza':
             get_template_part("template-parts/home/contenuti-evidenza");
@@ -39,18 +37,18 @@ function get_section($name)
             get_template_part("template-parts/servizio/servizi-in-evidenza");
             break;
         case 'calendario':
-            get_template_part("template-parts/home/calendario", $visualizzazione_eventi);
+            get_template_part("template-parts/home/calendario", $args['visualizzazione_eventi'] ?? '', $args);
             break;
         case 'argomenti':
             get_template_part("template-parts/home/argomenti");
             break;
         case 'siti-tematici': 
             $container_css_class = "my-5";
-            get_template_part("template-parts/home/siti-tematici");
+            get_template_part("template-parts/home/siti-tematici", null, $args);
             break;
         case 'domande-frequenti': 
             $container_css_class = "my-5";
-            get_template_part("template-parts/home/domande-frequenti");
+            get_template_part("template-parts/home/domande-frequenti", null, $args);
             break;
         case 'galleria-foto': 
             $sfondo_grigio = false;
@@ -64,7 +62,7 @@ function get_section($name)
             break;
         case 'assistenza-contatti':
             if($visualizza_contatto == 'visible' || $visualizza_contatto == null)
-                get_template_part("template-parts/common/assistenza-contatti");
+                get_template_part("template-parts/common/assistenza-contatti", null, $args);
             break; 
         default:
             break;
@@ -79,8 +77,16 @@ get_header();
     </h1>
 
     <?php
-    foreach($home_sections as $section){
-        get_section($section);
+    $mostrate = [];
+    foreach($home_sezioni as $sezione){
+        $nome = $sezione['sezione'];
+        $mostrate[$nome] = ($mostrate[$nome] ?? 0) + 1;
+
+        // Si ripetono solo le sezioni con dati propri nella riga: le altre hanno un'unica configurazione
+        if ($mostrate[$nome] > 1 && !in_array($nome, ['hero', 'hero-chi-siamo', 'notizie', 'calendario', 'siti-tematici', 'domande-frequenti'], true)) continue;
+
+        $sezione['suffisso_id'] = $mostrate[$nome] > 1 ? '-' . $mostrate[$nome] : '';
+        get_section($nome, $sezione);
     } ?>
 </main>
 <?php
