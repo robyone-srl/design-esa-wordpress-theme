@@ -584,7 +584,7 @@ function dsi_get_documento_card($url, $title_level = 5){
         <div class="card-body">
             <h<?php echo $title_level; ?> class="card-title mb-0 h5">
                 <a class="text-decoration-none" href="<?php echo $url; ?>" aria-label="Scarica il documento <?php echo $documento->post_title; ?>" title="Scarica il documento <?php echo $documento->post_title; ?>">
-                    <?php echo $documento->post_title; ?> (<?php echo getFileSizeAndFormat($url);?>)
+                    <?php echo $documento->post_title; ?> (<?php echo getFileSizeAndFormat($url, $documento_id);?>)
                 </a>
             </h<?php echo $title_level; ?>>
         </div>

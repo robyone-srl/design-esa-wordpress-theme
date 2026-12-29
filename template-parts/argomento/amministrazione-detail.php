@@ -1,23 +1,13 @@
 <?php
 global $argomento, $first_printed, $grey_background;
 
-$posts = dci_get_grouped_posts_by_term('amministrazione', 'argomenti', $argomento->slug, -1);
-
-$total_cards = count($posts);
 $card_per_pagina = 3;
+$pagina_card_corrente = 1; // le altre pagine arrivano via AJAX (load_card_page)
+$query = dci_get_paged_grouped_posts_by_term('amministrazione', 'argomenti', $argomento->slug, $card_per_pagina);
+$card_visibili = $query->posts;
+$pagine_card_totali = $query->max_num_pages;
 
-if ($total_cards <= $card_per_pagina) {
-    $card_visibili = $posts;
-    $pagine_card_totali = 1; 
-} else {
-    $pagine_card_totali = ceil($total_cards / $card_per_pagina);
-    $pagina_card_corrente = isset($_POST['pagina_card']) ? intval($_POST['pagina_card']) : 1;
-    $pagina_card_corrente = min($pagina_card_corrente, $pagine_card_totali);
-    $offset = ($pagina_card_corrente - 1) * $card_per_pagina;
-    $card_visibili = array_slice($posts, $offset, $card_per_pagina);
-}
-
-    if($posts) {
+    if($card_visibili) {
 ?>
 <section id="amministrazione">
     <div class="pt-40 <?php echo $first_printed ? "pt-lg-80 pb-60" : "pt-md-100 pb-40"; ?> <?=$grey_background ? "bg-grey-dsk" : "";?>">

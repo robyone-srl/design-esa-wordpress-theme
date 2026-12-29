@@ -1,37 +1,35 @@
 <?php
 global $recurrence_index, $argomento, $first_printed;
 
-$posts = dci_get_posts_by_term_by_date('evento', 'argomenti', $argomento->slug, true);
-$oggi_timestamp = current_time('timestamp');  
-
-$posts = array_filter($posts, function($evento) use ($oggi_timestamp) {
-    $end_timestamp = get_post_meta($evento->ID, '_dci_evento_data_orario_fine', true);
-    
-    return $end_timestamp >= $oggi_timestamp;
-});
-
-usort($posts, function($a, $b) {
-    $data_fine_a = get_post_meta($a->ID, '_dci_evento_data_orario_fine', true);
-    $data_fine_b = get_post_meta($b->ID, '_dci_evento_data_orario_fine', true);
-    return $data_fine_a <=> $data_fine_b;
-});
-
 $card_per_pagina = 3;
+$pagina_card_corrente = 1; // le altre pagine arrivano via AJAX (load_card_page)
+$query = new WP_Query(array(
+    'posts_per_page' => $card_per_pagina,
+    'post_type' => 'evento',
+    'post_status' => 'publish',
+    'tax_query' => array(
+        array(
+            'taxonomy' => 'argomenti',
+            'field' => 'slug',
+            'terms' => $argomento->slug
+        )
+    ),
+    'meta_query' => array(
+        'fine' => array(
+            'key' => '_dci_evento_data_orario_fine',
+            'value' => current_time('timestamp'),
+            'compare' => '>=',
+            'type' => 'NUMERIC'
+        )
+    ),
+    'orderby' => array('fine' => 'ASC', 'date' => 'ASC'),
+    'ignore_sticky_posts' => true,
+    'suppress_filters' => true,
+));
+$card_visibili = $query->posts;
+$pagine_card_totali = $query->max_num_pages;
 
-$total_cards = count($posts);
-
-if ($total_cards <= $card_per_pagina) {
-    $card_visibili = $posts;
-    $pagine_card_totali = 1;
-} else {
-    $pagine_card_totali = ceil($total_cards / $card_per_pagina);
-    $pagina_card_corrente = isset($_POST['pagina_card']) ? intval($_POST['pagina_card']) : 1;
-    $pagina_card_corrente = min($pagina_card_corrente, $pagine_card_totali);
-    $offset = ($pagina_card_corrente - 1) * $card_per_pagina;
-    $card_visibili = array_slice($posts, $offset, $card_per_pagina);
-}
-
-if ($posts) {
+if ($card_visibili) {
 ?>
 <section id="eventi">
     <div class="pt-40 <?php echo $first_printed ? "pt-lg-80 pb-40" : "pt-md-100 pb-50"; ?> bg-grey-dsk">

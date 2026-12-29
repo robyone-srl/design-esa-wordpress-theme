@@ -30,7 +30,7 @@ const submitRating = () => {
   };
 
   // modificare l'url se si vuole integrare con un servizio esterno
-  fetch(data.ajaxurl, {
+  fetch(data_rating.ajaxurl, {
     method: "POST",
     credentials: "same-origin",
     headers: {
@@ -39,6 +39,7 @@ const submitRating = () => {
     },
     body: new URLSearchParams({
       action: "save_rating",
+      nonce: data_rating.nonce,
       ...payload,
     }),
   })

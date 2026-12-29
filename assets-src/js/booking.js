@@ -477,6 +477,7 @@ const confirmAppointment = () => {
     } else body.append(key, answers[key]);
   }
   body.append("action", "save_appuntamento");
+  body.append("nonce", data_booking.nonce);
 
   // modificare l'url se si vuole integrare con un servizio esterno
   fetch(urlConfirm, {

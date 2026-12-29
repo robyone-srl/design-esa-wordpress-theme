@@ -338,6 +338,37 @@ if(!function_exists("dci_get_grouped_posts_by_term")) {
 }
 
 /**
+ * get one page of the posts returned by dci_get_grouped_posts_by_term
+ * @return WP_Query (posts, found_posts, max_num_pages)
+ */
+if(!function_exists("dci_get_paged_grouped_posts_by_term")) {
+    function dci_get_paged_grouped_posts_by_term( $group, $taxonomy_name, $term_name, $per_page, $page = 1 ) {
+        $args = array(
+            'posts_per_page' => $per_page,
+            'paged' => $page,
+            'post_type' => dci_get_post_types_grouped($group),
+            'post_status' => 'publish',
+            'tax_query' => array(
+                array(
+                    'taxonomy' => $taxonomy_name,
+                    'field' => 'slug',
+                    'terms' => (array) $term_name)
+            ),
+            // ID a parità di titolo, altrimenti un post può ripetersi in due pagine
+            'orderby' => array('title' => 'ASC', 'ID' => 'ASC'),
+            // come get_posts()
+            'ignore_sticky_posts' => true,
+            'suppress_filters' => true,
+        );
+        $queried_object = get_queried_object();
+        if ($queried_object instanceof WP_Post) {
+            $args['post__not_in'] = array($queried_object->ID);
+        }
+        return new WP_Query($args);
+    }
+}
+
+/**
  * get all posts related to specific Term flagged 'In evidenza'
  */
 if(!function_exists("dci_get_highlighted_posts_by_term")) {
@@ -630,11 +661,13 @@ if (!function_exists("dci_get_eventi_figli")) {
             'post_status' => 'publish',
             'numberposts' => -1,
             'orderby' => 'date',
-            'order'    => 'DESC'
+            'order'    => 'DESC',
+            'meta_key' => '_dci_evento_evento_genitore',
+            'meta_value' => $id
         ]);
 
         foreach ($posts as $post) {
-            if (dci_get_meta('evento_genitore','_dci_evento_', $post->ID) == $id){
+            if (dci_members_can_user_view_post(get_current_user_id(), $post->ID)){
                 $children [] = $post;
             }
         }
@@ -1248,11 +1281,24 @@ function dci_contains_element_with( $array, $key, $value) {
     return false;
 }
 
+/**
+ * attachment_url_to_postid con cache per la durata della richiesta (la query è lenta)
+ */
+if(!function_exists("dci_get_attachment_id_by_url")) {
+    function dci_get_attachment_id_by_url( $url ) {
+        static $ids = array();
+        $url = (string) $url;
+        if ($url === '') return 0;
+        return $ids[$url] ??= attachment_url_to_postid($url);
+    }
+}
+
 // Returns an img tag with appropriate attributes
 
 if(!function_exists("dci_get_img")) {
     function dci_get_img( $url, $classes = '', $size = null ) {
-        $img_post = attachment_url_to_postid($url) != 0 ? get_post( attachment_url_to_postid($url) ) : null;
+        $img_id = dci_get_attachment_id_by_url($url);
+        $img_post = $img_id ? get_post($img_id) : null;
 
         $scaled_url = is_null($img_post) ? $url : wp_get_attachment_image_src($img_post -> ID, $size)[0];
         $image_alt = is_null($img_post) ? "" : get_post_meta( $img_post->ID, '_wp_attachment_image_alt', true);

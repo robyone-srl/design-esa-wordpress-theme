@@ -109,7 +109,7 @@ get_header();
     $showEmptyMessage = false;
 
     if($visualizzazione == 'classic'){
-        $posts = dci_get_grouped_posts_by_term('argomenti-griglia','argomenti', $argomento->slug);
+        $posts = dci_get_grouped_posts_by_term('argomenti-griglia','argomenti', $argomento->slug, 1);
         
         if(empty($posts)){
             $showEmptyMessage = true;

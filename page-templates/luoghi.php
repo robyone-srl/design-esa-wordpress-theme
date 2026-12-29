@@ -14,13 +14,6 @@ get_header();
 			while ( have_posts() ) :
 				the_post();
 			
-				$args = array(
-					'posts_per_page' => -1,
-					'post_type' => 'luogo',
-					'post_status'    => 'publish'
-				);
-				$schede_luoghi = get_posts($args);
-
 				$with_shadow = false;
 
 				get_template_part("template-parts/hero/hero");

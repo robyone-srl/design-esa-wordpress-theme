@@ -62,6 +62,7 @@
           },
           body: new URLSearchParams({
             action: "save_richiesta_assistenza",
+            nonce: data_assistenza.nonce,
             ...node,
           }),
         });

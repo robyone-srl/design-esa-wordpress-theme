@@ -241,7 +241,7 @@ add_action('wp_enqueue_scripts', 'dci_scripts');
 function load_eventi_page($posts) {
 
 		$page_current = isset($_POST['pagina_card']) ? intval($_POST['pagina_card']) : 1;
-		$post_per_page = isset($_POST['post_per_page']) ? intval($_POST['post_per_page']) : 9;
+		$post_per_page = max(0, intval($_POST['post_per_page'] ?? 0)) ?: 9;
 
 		$eventi = [];
         $oggi_timestamp = time();
@@ -307,7 +307,7 @@ function load_card_page() {
 	$term = $_POST['term'];
     $post_type = isset($_POST['post_type']) ? $_POST['post_type'] : 'argomenti-griglia';
 	$page_current = isset($_POST['pagina_card']) ? intval($_POST['pagina_card']) : 1;
-	$post_per_page = isset($_POST['post_per_page']) ? intval($_POST['post_per_page']) : 9;
+	$post_per_page = max(0, intval($_POST['post_per_page'] ?? 0)) ?: 9;
     if (isset($term, $post_type, $page_current)) {
 
 		if ($page_current <= 0) {
@@ -315,12 +315,16 @@ function load_card_page() {
 			return;
 		}
 
-        $posts = dci_get_grouped_posts_by_term($post_type, 'argomenti', $term, -1);
-        $posts_total = count($posts);
+        $offset = ($page_current - 1) * $post_per_page;
 
-        if (($posts_total > $post_per_page) && $post_type != 'evento') {
-            $offset = ($page_current - 1) * $post_per_page;
-            $posts = array_slice($posts, $offset, $post_per_page);
+        if ($post_type == 'evento') {
+            // filtro per data e paginazione sono in load_eventi_page
+            $posts = dci_get_posts_by_term_by_date('evento', 'argomenti', $term);
+            $posts_total = count($posts);
+        } else {
+            $query = dci_get_paged_grouped_posts_by_term($post_type, 'argomenti', $term, $post_per_page, $page_current);
+            $posts = $query->posts;
+            $posts_total = $query->found_posts;
         }
 
         $content = [];
@@ -543,17 +547,24 @@ add_action('wp_update_nav_menu_item', 'save_menu_item_desc', 10, 2);
 
 
  // Restituisce il formato e le dimensioni di un allegato
-function getFileSizeAndFormat($url) {
+function getFileSizeAndFormat($url, $attachment_id = 0) {
     $percorso = parse_url($url);
     $percorso = isset($percorso["path"]) ? substr($percorso["path"], 0, -strlen(pathinfo($url, PATHINFO_BASENAME))) : '';
-    $response = wp_remote_head($url);
+    $file = $attachment_id ? get_attached_file($attachment_id) : false;
 
-    if (is_wp_error($response)) {
-        return 'Errore nel recupero delle informazioni del file';
+    if ($file && file_exists($file)) {
+        $content_length = filesize($file);
+    } else {
+        // File non presente sul server (es. storage esterno): chiede la dimensione via HTTP
+        $response = wp_remote_head($url);
+
+        if (is_wp_error($response)) {
+            return 'Errore nel recupero delle informazioni del file';
+        }
+
+        $headers = wp_remote_retrieve_headers($response);
+        $content_length = isset($headers['content-length']) ? intval($headers['content-length']) : 0;
     }
-
-    $headers = wp_remote_retrieve_headers($response);
-    $content_length = isset($headers['content-length']) ? intval($headers['content-length']) : 0;
 
     $base = log($content_length, 1024);
     $suffixes = array('', 'Kb', 'Mb', 'Gb', 'Tb');

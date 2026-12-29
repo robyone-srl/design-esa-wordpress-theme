@@ -156,7 +156,7 @@ function dci_enqueue_dci_rating_script() {
         'ajaxurl' => admin_url( 'admin-ajax.php' ),
         'nonce' => wp_create_nonce('dci_ajax_public')
     );
-    wp_localize_script('dci-rating', "data", $variables);
+    wp_localize_script('dci-rating', "data_rating", $variables);
 }
 add_action( 'wp_enqueue_scripts', 'dci_enqueue_dci_rating_script' );
 

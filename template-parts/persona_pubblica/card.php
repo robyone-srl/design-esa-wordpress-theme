@@ -24,7 +24,6 @@ if ($descrizione_breve) {
         'orderby' => 'post_title',
         'order' => 'ASC',
     );
-    $inc_query = new WP_Query($inc_args);
     $inc_list = get_posts($inc_args);
 
     $incarichi = array();

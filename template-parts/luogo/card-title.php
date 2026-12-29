@@ -9,7 +9,7 @@ $descrizione_breve = dci_get_meta("descrizione_breve", $prefix, $luogo->ID);
 
 $childof = dci_get_meta("childof", $prefix, $luogo->ID);
 
-$immagine = get_the_post_thumbnail_url($post->ID);
+$immagine = get_the_post_thumbnail_url($luogo->ID);
 
 if(!empty($childof)) {
     $childofwhile = $childof;
