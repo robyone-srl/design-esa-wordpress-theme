@@ -2,7 +2,7 @@
 
 global $scheda;
 
-$schede_evidenza = array_filter(($args['schede'] ?? []) ?: [], fn($id) => strpos($id, '|') === false ? get_post($id) : get_term((int) $id) instanceof WP_Term);
+$schede_evidenza = array_filter(($args['schede'] ?? []) ?: [], fn($id) => strpos($id, '|') === false ? post_type_exists((string) get_post_type($id)) : get_term((int) $id) instanceof WP_Term);
 
 if(count($schede_evidenza) > 0) {
 

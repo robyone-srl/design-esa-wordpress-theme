@@ -385,6 +385,12 @@ class Breadcrumb_Trail {
 					return;
 				}
 
+				if (get_post_type() == 'procedura') {
+					$this->items[] =  "<a href='".home_url("procedure")."'>".__("Come fare per", "design_comuni_italia")."</a>";
+					$this->items[] = get_the_title();
+					return;
+				}
+
 			    $group_name = dci_get_group_name(get_post_type());
 			    //console_log($group_name);
 				

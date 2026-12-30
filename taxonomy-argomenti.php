@@ -124,6 +124,9 @@ get_header();
             get_template_part("template-parts/argomento/documenti-detail");
             get_template_part("template-parts/argomento/luoghi-detail");
             get_template_part("template-parts/argomento/page-detail");
+            if (dci_procedure_attive()) {
+                get_template_part("template-parts/argomento/procedura-detail");
+            }
             get_template_part("template-parts/argomento/servizi-detail");
             get_template_part("template-parts/argomento/siti-tematici-detail");
         }

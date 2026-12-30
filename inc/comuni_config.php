@@ -1,10 +1,24 @@
 <?php
 
 
-//configurazione del sito
-define('COMUNI_PAGINE',jsonToArray(get_template_directory()."/inc/comuni_pagine.json")['pagine']);
+/**
+ * le procedure (Come fare per) si abilitano in Configurazione > Procedure
+ * @return bool
+ */
+function dci_procedure_attive() {
+    return !empty(get_option('procedure')['gestisci_procedure']);
+}
 
-define('COMUNI_TIPOLOGIE',jsonToArray(get_template_directory()."/inc/comuni_tipologie.json")['tipologie']);
+//configurazione del sito
+define('COMUNI_PAGINE',array_diff_key(
+    jsonToArray(get_template_directory()."/inc/comuni_pagine.json")['pagine'],
+    dci_procedure_attive() ? array() : array('Come fare per' => true)
+));
+
+define('COMUNI_TIPOLOGIE',array_diff_key(
+    jsonToArray(get_template_directory()."/inc/comuni_tipologie.json")['tipologie'],
+    dci_procedure_attive() ? array() : array('procedura' => true)
+));
 
 define('SOCIAL_ICONS', [
     'linkedin' => "it-linkedin",
@@ -186,6 +200,9 @@ function dci_get_sercheable_tipologie() {
         'sito_tematico',
         'unita_organizzativa'
     );
+    if ( dci_procedure_attive() ) {
+        $arrayTipologie[] = 'procedura';
+    }
     if ( post_type_exists( 'amm-trasparente' ) ) { // Compatibilità plugin amministrazione-trasparente
         $arrayTipologie[] = 'amm-trasparente';
     }
@@ -209,6 +226,9 @@ function dci_get_sercheable_tipologie_argomenti() {
         'sito_tematico',
         'unita_organizzativa'
     );
+    if ( dci_procedure_attive() ) {
+        $arrayTipologie[] = 'procedura';
+    }
     if ( post_type_exists( 'amm-trasparente' ) ) { // Compatibilità plugin amministrazione-trasparente
         $arrayTipologie[] = 'amm-trasparente';
     }
@@ -232,6 +252,9 @@ function dci_get_grid_tipologie_argomenti() {
         'sito_tematico',
         'unita_organizzativa'
     );
+    if ( dci_procedure_attive() ) {
+        $arrayTipologie[] = 'procedura';
+    }
     if ( post_type_exists( 'amm-trasparente' ) ) { // Compatibilità plugin amministrazione-trasparente
         $arrayTipologie[] = 'amm-trasparente';
     }
@@ -273,6 +296,8 @@ function dci_get_post_types_grouped($group = "", $tag = false)
     }
     else if (($group === "page") || ($group === "pagina"))
         $post_types = array("page");
+    else if ($group === "procedura" && dci_procedure_attive())
+        $post_types = array("procedura");
     else
         $post_types = dci_get_sercheable_tipologie();
 
@@ -308,6 +333,7 @@ function dci_get_admin_menu_order() {
         'index.php',
         'dci_options',
         'separator1',
+        'edit.php?post_type=procedura',
         'edit.php?post_type=notizia',
         'edit.php?post_type=servizio',
         'edit.php?post_type=fase',

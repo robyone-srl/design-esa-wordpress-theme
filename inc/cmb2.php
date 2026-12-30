@@ -162,7 +162,7 @@ function dci_cerca_contenuti() {
 
     $post_types = array_intersect(
         explode( ',', sanitize_text_field( wp_unslash( $_GET['tipi'] ?? '' ) ) ),
-        array( 'evento', 'luogo', 'unita_organizzativa', 'documento_pubblico', 'servizio', 'notizia', 'dataset', 'page', 'sito_tematico', 'domanda_frequente' )
+        array_filter( array( 'evento', 'luogo', 'unita_organizzativa', 'documento_pubblico', 'servizio', 'notizia', 'dataset', 'page', 'sito_tematico', 'domanda_frequente', 'procedura' ), 'post_type_exists' )
     );
 
     if ( ! $post_types ) {

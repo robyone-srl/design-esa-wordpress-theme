@@ -47,7 +47,7 @@ function dci_safe_json_array_from_post($key) {
 add_action("wp_ajax_load_more" , "load_more");
 add_action("wp_ajax_nopriv_load_more" , "load_more");
 function load_more(){
-	global $servizio, $i, $hide_categories, $title_level;
+	global $servizio, $procedura, $i, $hide_categories, $title_level;
 
     // prepare our arguments for the query
     $load_card_type = isset($_POST['load_card_type']) ? sanitize_key(wp_unslash($_POST['load_card_type'])) : '';
@@ -208,6 +208,11 @@ function load_more(){
 					break;
 				case "contatto":
 					$out .= load_template_part("template-parts/punto-contatto/lista-contatti");
+					break;
+				case "procedura":
+					$procedura = $post;
+					$out .= load_template_part("template-parts/procedura/card");
+					break;
 				default:
 					break;
 				}

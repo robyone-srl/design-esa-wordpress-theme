@@ -1,11 +1,9 @@
 <?php
-global $post, $the_query, $load_posts, $load_card_type, $additional_filter, $title_level, $order_values;
+global $post, $the_query, $load_posts, $load_card_type, $additional_filter, $title_level, $order_values, $found_posts, $post_type_multiple;
 
 $max_posts = dci_get_max_posts(10);
 
-$order_values["dir"] = "ASC";
-$order_values["field"] = "post_title";
-$order_values["option"] = "post_title_asc";
+$order_values = dci_get_order_values("post_title", "ASC", $_GET["order_by"] ?? null);
 
 $query = isset($_GET['search']) ? $_GET['search'] : "";
 
@@ -66,11 +64,12 @@ $additional_filter = $tax_query;
                         </span>
                     </div>
                 </div>
-                <p id="autocomplete-label" class="mb-4">
-                    <strong>
-                        <?php echo $the_query->found_posts; ?>
-                    </strong>risultati in ordine alfabetico
-                </p>
+                <?php
+                $found_posts = $the_query->found_posts;
+                $post_type_multiple = "punti di contatto trovati";
+
+                get_template_part("template-parts/common/data-list-info-and-ordering");
+                ?>
             </div>
             <div class="row g-2" id="load-more">
 

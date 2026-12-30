@@ -262,7 +262,7 @@ function dci_register_pagina_home_options(){
             'data-conditional-id' => $prefix . 'sezione',
             'data-conditional-value' => 'contenuti-evidenza',
         ) + dci_get_ajax_search_attributes(
-            array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia','dataset','page'),
+            array_merge(array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia','dataset','page'), dci_procedure_attive() ? array('procedura') : array()),
             array('categorie_servizio', 'tipi_evento', 'tipi_notizia', 'tipi_luogo', 'tipi_unita_organizzativa', 'tipi_incarico', 'argomenti', 'tipi_documento')
         ),
     ) );

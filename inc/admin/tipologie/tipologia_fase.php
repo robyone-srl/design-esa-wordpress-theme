@@ -63,21 +63,22 @@ function dci_add_fase_metaboxes() {
         )
     ) );
     $cmb_dati->add_field( array(
-        'name'       => __('Data *', 'design_comuni_italia' ),
-        'desc'       => __('Data', 'design_comuni_italia' ),
+        'name'       => __('Data', 'design_comuni_italia' ),
+        'desc'       => __('Usata dal campo "Fasi esistenti" del servizio. Con "Lista delle fasi" la scadenza si imposta nel servizio', 'design_comuni_italia' ),
         'id'         => $prefix . 'data_fase',
         'type'       => 'text_date',
         'date_format' => 'd-m-Y',
-        'attributes' => array(
-            'required'            => true
-        )
     ) );
 
 
     $cmb_dati->add_field(array(
         'name'       => __('Descrizione', 'design_comuni_italia' ),
         'id'         => $prefix . 'desc_fase',
-        'type'       => 'textarea',
+        'type'       => 'wysiwyg',
+        'options'    => array(
+            'media_buttons' => false,
+            'textarea_rows' => 10,
+        ),
     ) );
 
 }

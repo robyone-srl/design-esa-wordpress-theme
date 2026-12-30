@@ -23,6 +23,10 @@
     "page": {
       "name": "Pagine",
       "value": "page"
+    },
+    "procedura": {
+      "name": "Procedure",
+      "value": "procedura"
     }
   }
 }

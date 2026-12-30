@@ -62,6 +62,14 @@ if (!function_exists('dci_get_tipologia_articoli_options')) {
 }
 
 /**
+ * Importazione da Excel e strumenti GPS dei luoghi
+ */
+if (is_admin()) {
+	require get_template_directory() . '/inc/esporta-excel.php';
+	require get_template_directory() . '/inc/importa-excel.php';
+}
+
+/**
  * Utils functions
  */
 require get_template_directory() . '/inc/utils.php';
@@ -422,6 +430,13 @@ function get_card_content($card_visibili){
 						</span>
 					');
 				break;
+				case 'procedura':
+					$tipo = ('
+						<span class="text-decoration-none title-xsmall-bold mb-2 category text-uppercase text-primary">
+						Procedura
+						</span>
+					');
+				break;
 				case "page":
 					$descrizione_breve = dci_get_meta('descrizione','_dci_page_',$post->ID);
 					$tipo = ('
@@ -525,6 +540,10 @@ function menu_item_desc($item_id, $item)
 		<button class="set_custom_image button" id="menu_item_logo[<?= $item_id ?>]_button">Scegli immagine</button>
 		<button style="<?= $imgid ? '':'display: none' ?>" class="remove_custom_image button" id="menu_item_logo[<?= $item_id ?>]_remove_button">Rimuovi immagine</button>
 	</p>
+	<p>
+		<label for="menu_item_icon_class[<?= $item_id ?>]">Icona (per sceglierla da un elenco serve il plugin Iconoir Picker, come per i servizi)</label>
+		<input type="text" value="<?= esc_attr(get_post_meta($item_id, 'menu_item_icon_class', true)) ?>" id="menu_item_icon_class[<?= $item_id ?>]" class="widefat iconoir-picker" placeholder="iconoir-bed" name="menu_item_icon_class[<?= $item_id ?>]">
+	</p>
 <?php
 }
 add_action('wp_nav_menu_item_custom_fields', 'menu_item_desc', 10, 2);
@@ -536,6 +555,12 @@ function save_menu_item_desc($menu_id, $menu_item_db_id)
 		update_post_meta($menu_item_db_id, 'menu_item_logo', $sanitized_data);
 	} else {
 		delete_post_meta($menu_item_db_id, 'menu_item_logo');
+	}
+
+	if (!empty($_POST['menu_item_icon_class'][$menu_item_db_id])) {
+		update_post_meta($menu_item_db_id, 'menu_item_icon_class', sanitize_text_field($_POST['menu_item_icon_class'][$menu_item_db_id]));
+	} else {
+		delete_post_meta($menu_item_db_id, 'menu_item_icon_class');
 	}
 }
 add_action('wp_update_nav_menu_item', 'save_menu_item_desc', 10, 2);

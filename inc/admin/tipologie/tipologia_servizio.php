@@ -352,6 +352,67 @@ function dci_add_servizi_metaboxes() {
         )
     ) );
 
+    // fasi esistenti con una scadenza propria per questo servizio
+    $group_fasi_id = $cmb_tempi->add_field( array(
+        'id'          => $prefix . 'fasi_raggruppate',
+        'name'        => __( 'Lista delle fasi', 'design_comuni_italia' ),
+        'desc'        => __( 'Seleziona fasi esistenti e imposta la loro scadenza per questo servizio, in giorni o a calendario', 'design_comuni_italia' ),
+        'type'        => 'group',
+        'options'     => array(
+            'group_title'    => __( 'Fase {#}', 'design_comuni_italia' ),
+            'add_button'     => __( 'Aggiungi Fase', 'design_comuni_italia' ),
+            'remove_button'  => __( 'Rimuovi Fase', 'design_comuni_italia' ),
+            'sortable'       => true,
+            'closed'         => true,
+        ),
+    ) );
+
+    $cmb_tempi->add_group_field( $group_fasi_id, array(
+        'id'          => 'fase_selezionata',
+        'name'        => __( 'Fase del servizio', 'design_comuni_italia' ),
+        'desc'        => __( 'Seleziona la fase specifica. <br><a href="post-new.php?post_type=fase">Inserisci Fase</a>', 'design_comuni_italia' ),
+        'type'        => 'pw_select',
+        'options'     => dci_get_posts_options('fase'),
+        'attributes'  => array(
+            'placeholder' => __( 'Seleziona una fase', 'design_comuni_italia')
+        ),
+    ) );
+
+    $cmb_tempi->add_group_field( $group_fasi_id, array(
+        'id'          => 'type_date',
+        'name'        => __( 'Tipo di data per la scadenza', 'design_comuni_italia' ),
+        'type'        => 'radio',
+        'show_option_none' => false,
+        'default'     => 'days',
+        'options'     => array(
+            'days'     => __( 'Scadenza per giorni', 'design_comuni_italia' ),
+            'calendar' => __( 'Scadenza per calendario', 'design_comuni_italia' ),
+        ),
+    ) );
+
+    $cmb_tempi->add_group_field( $group_fasi_id, array(
+        'id'          => 'scadenza_fase',
+        'name'        => __( 'Data di scadenza dell\'attività', 'design_comuni_italia' ),
+        'type'        => 'text_date',
+        'date_format' => 'd-m-Y',
+        'attributes'  => array(
+            'data-conditional-id'    => 'type_date',
+            'data-conditional-value' => 'calendar',
+        ),
+    ) );
+
+    $cmb_tempi->add_group_field( $group_fasi_id, array(
+        'id'          => 'count_giorni',
+        'name'        => __( 'Durata prevista per l\'esecuzione dell\'attività (in giorni)', 'design_comuni_italia' ),
+        'desc'        => __( 'Non verrà mostrata se vuota', 'design_comuni_italia' ),
+        'type'        => 'text_small',
+        'attributes'  => array(
+            'type' => 'number',
+            'data-conditional-id'    => 'type_date',
+            'data-conditional-value' => 'days',
+        ),
+    ) );
+
     //ACCEDERE AL SERVIZIO
     $cmb_costi = new_cmb2_box( array(
         'id'           => $prefix . 'box_costi',

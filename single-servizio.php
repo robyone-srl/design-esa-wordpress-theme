@@ -35,7 +35,10 @@ get_header();
         $fasi_scadenze_intro = dci_get_wysiwyg_field("tempi_text");
         $fasi_group_simple_scadenze = dci_get_meta("scadenze");
         $fasi_scadenze = dci_get_meta("fasi");
+        $fasi_gruppo = array_filter(dci_get_meta("fasi_raggruppate") ?: array(), fn($riga) => !empty($riga['fase_selezionata']) && get_post_status($riga['fase_selezionata']) === 'publish');
         $costi = dci_get_wysiwyg_field("costi");
+        // a parità di importanza resta l'ordine alfabetico della query
+        $per_importanza = fn($a, $b) => (int) get_post_meta($a->ID, '_dci_servizio_priority_order', true) <=> (int) get_post_meta($b->ID, '_dci_servizio_priority_order', true);
         //canali di prenotazione
         $canale_digitale_text = dci_get_meta("canale_digitale_text");
         $canale_digitale_label = dci_get_meta("canale_digitale_label");
@@ -255,7 +258,7 @@ get_header();
                                                                     </a>
                                                                 </li>
                                                             <?php } ?>
-                                                            <?php if (!empty($fasi_scadenze_intro) || (is_array($fasi_scadenze) && count($fasi_scadenze)) || (is_array($fasi_group_simple_scadenze) && count($fasi_group_simple_scadenze))) { ?>
+                                                            <?php if (!empty($fasi_scadenze_intro) || (is_array($fasi_scadenze) && count($fasi_scadenze)) || (is_array($fasi_group_simple_scadenze) && count($fasi_group_simple_scadenze)) || $fasi_gruppo) { ?>
                                                                 <li class="nav-item">
                                                                     <a class="nav-link" href="#deadlines">
                                                                         <span>Tempi e scadenze</span>
@@ -343,6 +346,7 @@ get_header();
                                     'order' => 'ASC',
                                 );
                                 $posts = get_posts($args);
+                                usort($posts, $per_importanza);
 
                                 if (!empty($posts)) {
 								    if($stileInclusi == 'estesa' || $stileInclusi == 'titolo' || $stileInclusi == 'icona'){ ?>
@@ -411,6 +415,7 @@ get_header();
                                         'order' => 'ASC',
                                     );
                                     $posts = get_posts($args);
+                                    usort($posts, $per_importanza);
 
                                     if (!empty($posts)) {
 									    if($stileNecessari == 'estesa' || $stileNecessari == 'titolo' || $stileNecessari == 'icona'){ ?>
@@ -517,14 +522,14 @@ get_header();
                                 <?php } ?>
                             </section>
                         <?php } ?>
-                        <?php if (!empty($fasi_scadenze_intro) || (is_array($fasi_scadenze) && count($fasi_scadenze)) || (is_array($fasi_group_simple_scadenze) && count($fasi_group_simple_scadenze))) { ?>
+                        <?php if (!empty($fasi_scadenze_intro) || (is_array($fasi_scadenze) && count($fasi_scadenze)) || (is_array($fasi_group_simple_scadenze) && count($fasi_group_simple_scadenze)) || $fasi_gruppo) { ?>
                             <section class="it-page-section mb-30">
                                 <div class="cmp-timeline">
                                     <h2 class="h3 mb-3" id="deadlines">Tempi e scadenze</h2>
                                     <div class="richtext-wrapper lora" data-element="service-calendar-text">
                                         <?php echo $fasi_scadenze_intro; ?>
                                     </div>
-                                    <?php if ((is_array($fasi_group_simple_scadenze) && count($fasi_group_simple_scadenze)) || (is_array($fasi_scadenze) && count($fasi_scadenze))) { ?>
+                                    <?php if ((is_array($fasi_group_simple_scadenze) && count($fasi_group_simple_scadenze)) || (is_array($fasi_scadenze) && count($fasi_scadenze)) || $fasi_gruppo) { ?>
                                         <div class="calendar-vertical mb-3" data-element="service-calendar-list">
                                             <?php if (!empty($fasi_group_simple_scadenze)) foreach ($fasi_group_simple_scadenze as $fase) {
                                             ?>
@@ -583,9 +588,45 @@ get_header();
                                                                 <?php echo $fase->post_title; ?>
                                                             </h3>
                                                             <?php if (!empty(dci_get_meta('desc_fase', '_dci_fase_', $fase->ID))) { ?>
-                                                                <p class="info-text mt-1 mb-0">
-                                                                    <?php echo dci_get_meta('desc_fase', '_dci_fase_', $fase->ID); ?>
-                                                                </p>
+                                                                <div class="info-text mt-1 mb-0">
+                                                                    <?php echo dci_get_wysiwyg_field('desc_fase', '_dci_fase_', $fase->ID); ?>
+                                                                </div>
+                                                            <?php } ?>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            <?php } ?>
+                                            <?php foreach ($fasi_gruppo as $fase_riga) {
+                                                $fase = get_post($fase_riga['fase_selezionata']);
+                                                $desc_fase = dci_get_wysiwyg_field('desc_fase', '_dci_fase_', $fase->ID);
+                                                $anno = $giorno = $mese = '';
+                                                if (($fase_riga['type_date'] ?? '') === 'calendar') {
+                                                    $scadenza = DateTime::createFromFormat('!d-m-Y', $fase_riga['scadenza_fase'] ?? '');
+                                                    if ($scadenza) {
+                                                        $anno = $scadenza->format('Y');
+                                                        $giorno = $scadenza->format('d');
+                                                        $mese = date_i18n('M', $scadenza->getTimestamp());
+                                                    }
+                                                } elseif (!empty($fase_riga['count_giorni'])) {
+                                                    $giorno = intval($fase_riga['count_giorni']);
+                                                    $mese = $giorno === 1 ? 'giorno' : 'giorni';
+                                                }
+                                            ?>
+                                                <div class="calendar-date">
+                                                    <div class="calendar-date-day">
+                                                        <small class="calendar-date-day__year"><?php echo $anno; ?></small>
+                                                        <span class="title-xxlarge-regular d-flex justify-content-center"><?php echo $giorno; ?></span>
+                                                        <small class="calendar-date-day__month"><?php echo $mese; ?></small>
+                                                    </div>
+                                                    <div class="calendar-date-description rounded">
+                                                        <div class="calendar-date-description-content">
+                                                            <h3 class="title-medium-2 mb-0">
+                                                                <?php echo $fase->post_title; ?>
+                                                            </h3>
+                                                            <?php if ($desc_fase) { ?>
+                                                                <div class="info-text mt-1 mb-0">
+                                                                    <?php echo $desc_fase; ?>
+                                                                </div>
                                                             <?php } ?>
                                                         </div>
                                                     </div>

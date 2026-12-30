@@ -80,7 +80,7 @@ $pagine_card_totali = $query->max_num_pages;
                                     $value = $i['value'];
                                     $name = $i['name'];
 
-                                    if($value != 'vivere-ente' && $value != 'post'){ ?>
+                                    if($value != 'vivere-ente' && $value != 'post' && ($value != 'procedura' || dci_procedure_attive())){ ?>
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="filterOption" id="opt<?=$value?>" value="<?=$value?>">
                                             <label class="form-check-label" for="opt<?=$value?>"><?=$name?></label>

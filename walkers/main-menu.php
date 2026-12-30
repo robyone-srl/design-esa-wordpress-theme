@@ -55,6 +55,10 @@ class Main_Menu_Walker extends Walker_Nav_Menu {
 			<image xlink:href="' . wp_get_attachment_image_url($img_id, 'small') . '" width="28" height="28"/>    
 			</svg>';
 
+		$icon_class = get_post_meta($item->ID, 'menu_item_icon_class', true);
+		if ($icon_class)
+			$output .= '<i class="' . esc_attr($icon_class) . ' title-large me-2 mb-1" aria-hidden="true"></i>';
+
 		$output .= esc_html($item->title);
 
 		if ($item->url && $item->url != '#') {

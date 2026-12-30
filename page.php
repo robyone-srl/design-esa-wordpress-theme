@@ -16,6 +16,7 @@ $incarichi = dci_get_meta('incarico', '_dci_page_');
 
 $servizi = dci_get_meta('servizi', '_dci_page_');
 $luoghi = dci_get_meta('luoghi', '_dci_page_');
+$procedure = dci_procedure_attive() ? array_filter(dci_get_meta('procedure', '_dci_page_') ?: array(), fn($id) => get_post_status($id) === 'publish') : array();
 
 $gallery = dci_get_meta("gallery", '_dci_page_', $post->ID);
 
@@ -118,6 +119,13 @@ get_header();
                                                                     </a>
                                                                 </li>
                                                             <?php } ?>
+                                                            <?php if ($procedure) { ?>
+                                                                <li class="nav-item">
+                                                                    <a class="nav-link" href="#procedure">
+                                                                        <span>Procedure collegate</span>
+                                                                    </a>
+                                                                </li>
+                                                            <?php } ?>
                                                             <?php if($mostra_prenota_appuntamento || !empty($punti_contatto_id)) { ?>
                                                                 <li class="nav-item">
                                                                     <a class="nav-link" href="#contacts">
@@ -205,6 +213,18 @@ get_header();
                                     ?> <div class="col-12 col-lg-6"><?php
                                     get_template_part("template-parts/servizio/card");
                                     ?> </div> <?php
+                                } ?>
+                            </div>
+                        </section>
+                    <?php } ?>
+
+                    <?php if ($procedure) { ?>
+                        <section id="procedure" class="it-page-section mb-5">
+                            <h2 class="h3 mb-3">Procedure collegate</h2>
+                            <div class="row g-4">
+                                <?php foreach ($procedure as $procedura_id) {
+                                    $procedura = get_post($procedura_id);
+                                    get_template_part("template-parts/procedura/card");
                                 } ?>
                             </div>
                         </section>

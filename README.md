@@ -86,6 +86,25 @@ Una volta iniziato il lavoro sulle prime 4 tipologie di contenuto suggerite, si 
 - notizie;
 - fasi;
 - servizi;
+- procedure ("Come fare per"), se abilitate in `Configurazione > Procedure`;
+
+### **Importazione ed esportazione con Excel**
+
+Punti di contatto, luoghi, unità organizzative, persone, incarichi e servizi si possono compilare in Excel, da `Strumenti del tema ESA > Importa Excel ESA`:
+
+1. scaricare il modello vuoto, oppure esportare i contenuti attuali;
+2. compilare o modificare il file senza rinominare schede e colonne. Le istruzioni sono nella prima scheda, le voci ammesse nella scheda "Elenchi";
+3. caricare il file, controllare l'anteprima e confermare.
+
+Da sapere:
+
+- la colonna ID indica il contenuto da aggiornare: per i nuovi contenuti va lasciata vuota;
+- le celle vuote non cancellano i dati del sito, per cancellarli si scrive `[svuota]`. Eliminare una riga non elimina il contenuto;
+- i contenuti modificati nel sito dopo l'esportazione non vengono aggiornati, salvo scelta esplicita nell'anteprima;
+- categorie e argomenti che non esistono vengono segnalati e non creati;
+- immagini, allegati, documenti e fasi non sono compresi.
+
+Le colonne si definiscono in `dci_excel_schede()`, nel file `inc/esporta-excel.php`.
 
 ### **Relazioni tra i contenuti**
 
@@ -134,6 +153,7 @@ Cliccando su `Configurazione`, è possibile definire:
 - **Amministrazione**: i contenuti in evidenza nella pagina Amministrazione;
 - **Novità**: i contenuti e gli argomenti in evidenza nella pagina Novità;
 - **Servizi**: i contenuti in evidenza nella pagina Servizi, la prenotazione degli appuntamenti, la richiesta di assistenza, le notifiche email e il report delle valutazioni;
+- **Procedure**: abilita le procedure ("Come fare per") e definisce quelle in evidenza. Sono disabilitate in modo predefinito; alla prima abilitazione viene creata la pagina "Come fare per", da aggiungere al menu;
 - **Documenti e Dati**: i contenuti, i siti tematici e gli argomenti in evidenza nella pagina Documenti e Dati;
 - **Vivere l'Ente**: i contenuti in evidenza nella pagina Vivere l'Ente;
 - **Luoghi**: configurazione della pagina Luoghi;
@@ -368,6 +388,7 @@ Di seguito elencati i componenti distribuiti con il tema WordPress:
 - [cmb2-field-type-font-awesome](https://github.com/serkanalgur/cmb2-field-faiconselect) © Serkan Algur, licenza GNU GPL v3.0;
 - [TGM-Plugin-Activation](https://github.com/TGMPA/TGM-Plugin-Activation) © Gary Jones, licenza GNU GPL v2.0;
 - [Parsedown](http://parsedown.org) © Aidan Woods, licenza MIT;
+- [SimpleXLSX](https://github.com/shuchkin/simplexlsx) © Sergey Shuchkin, licenza MIT;
 
 ## Segnalazione bug
 

@@ -197,6 +197,18 @@
         "taxonomy": [
           "argomenti"
         ]
+      },
+      "procedura": {
+        "name": "procedura",
+        "group_id": "procedure",
+        "group_name": "Come fare per",
+        "capability": "procedure",
+        "prefix": "_dci_procedura_",
+        "singular_name": "Come fare per",
+        "plural_name": "Come fare per",
+        "taxonomy": [
+          "argomenti"
+        ]
       }
     }
 }

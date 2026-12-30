@@ -49,6 +49,23 @@ function dci_theme_activation() {
 }
 add_action( 'after_switch_theme', 'dci_theme_activation' );
 
+/**
+ * Quando si abilitano le procedure crea la pagina "Come fare per" e i permessi, quando si disabilitano toglie i loro indirizzi
+ */
+add_action( 'init', 'dci_allinea_procedure', 100 );
+function dci_allinea_procedure() {
+    $attive = dci_procedure_attive();
+    if ( (bool) get_option( 'dci_procedure_pronte' ) === $attive || ! get_option( 'dci_has_installed' ) ) {
+        return;
+    }
+    update_option( 'dci_procedure_pronte', $attive );
+    if ( $attive ) {
+        createCapabilities();
+        insertPages( array( COMUNI_PAGINE['Come fare per'] ) );
+    }
+    flush_rewrite_rules();
+}
+
 function dci_reload_theme_option_page() {
     if(isset($_GET["action"]) && $_GET["action"] == "reload"){
         check_admin_referer( 'dci_reload_theme' );

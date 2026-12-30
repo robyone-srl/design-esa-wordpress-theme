@@ -298,6 +298,19 @@ function dci_add_page_metaboxes() {
             ),
         ) );
 
+        if ( dci_procedure_attive() ) {
+            $cmb_contenuti->add_field( array(
+                'id' => $prefix . 'procedure',
+                'name'        => __( 'Procedure', 'design_comuni_italia' ),
+                'desc' => __( 'Procedure da allegare alla pagina' , 'design_comuni_italia' ),
+                'type'    => 'pw_multiselect',
+                'options' => dci_get_posts_options('procedura'),
+                'attributes' => array(
+                    'placeholder' =>  __( 'Seleziona le procedure', 'design_comuni_italia' ),
+                ),
+            ) );
+        }
+
         $cmb_gallerie_multimediali = new_cmb2_box( array(
             'id'           => $prefix . 'box_gallerie_multimediali',
             'title'        => __( 'Gallerie multimediali', 'design_comuni_italia' ),
