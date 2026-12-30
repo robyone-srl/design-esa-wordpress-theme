@@ -23,6 +23,7 @@ if(trim(dci_get_meta("circoscrizione_$luogo_option_name")))
 		<small class="d-block"><?php echo implode(" - ", $arrq);  ?></small>
 	</div><!-- /card-header -->
 
+	<?php if(!empty($posizione_gps["lat"]) && !empty($posizione_gps["lng"])) { ?>
 	<div class="card-body p-0">
 		<div class="row variable-gutters">
 			<div class="col-lg-12">
@@ -36,12 +37,14 @@ if(trim(dci_get_meta("circoscrizione_$luogo_option_name")))
 		<svg class="icon">
 			<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#it-map-marker"></use>
 		</svg>
-		<a title="Indicazioni stradali di <?php echo addslashes($indirizzo); ?>" href="https://www.google.com/maps/dir/<?php echo $posizione_gps["lat"]; ?>,<?php echo $posizione_gps["lng"]; ?>/@<?php echo $posizione_gps["lat"]; ?>,<?php echo $posizione_gps["lng"]; ?>,15z?hl=it">Indicazioni stradali su Google Maps</a>
+		<a title="Indicazioni stradali di <?php echo esc_attr($indirizzo_luogo_custom ?: $nome_luogo_custom); ?>" href="https://www.google.com/maps/dir/<?php echo $posizione_gps["lat"]; ?>,<?php echo $posizione_gps["lng"]; ?>/@<?php echo $posizione_gps["lat"]; ?>,<?php echo $posizione_gps["lng"]; ?>,15z?hl=it">Indicazioni stradali su Google Maps</a>
 	</div>
+	<?php } ?>
 </div><!-- /card card-bg rounded -->
 
+<?php if(!empty($posizione_gps["lat"]) && !empty($posizione_gps["lng"])) { ?>
 <script>
-    jQuery(function() {
+    document.addEventListener('DOMContentLoaded', function() {
         var mymap = L.map('map_<?php echo $c; ?>', {
             zoomControl: false,
             scrollWheelZoom: false
@@ -56,4 +59,5 @@ if(trim(dci_get_meta("circoscrizione_$luogo_option_name")))
         }).addTo(mymap);
     });
 </script>
-<?php } ?>
+<?php }
+} ?>

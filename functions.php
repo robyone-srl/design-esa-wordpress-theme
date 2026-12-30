@@ -228,14 +228,6 @@ function dci_scripts()
 		wp_enqueue_script('dci-leaflet-js', get_template_directory_uri() . '/assets/js/components/leaflet/leaflet.js', array(), false, true);
 	}
 
-	if (is_singular(array("evento", "scheda_progetto")) || is_home() || is_archive()) {
-		wp_enqueue_script('dci-clndr-json2', get_template_directory_uri() . '/assets/js/components/clndr/json2.js', array(), false, false);
-		wp_enqueue_script('dci-clndr-moment', get_template_directory_uri() . '/assets/js/components/clndr/moment.js', array(), false, false);
-		wp_enqueue_script('dci-clndr-underscore', get_template_directory_uri() . '/assets/js/components/clndr/underscore.js', array(), false, false);
-		wp_enqueue_script('dci-clndr-clndr', get_template_directory_uri() . '/assets/js/components/clndr/clndr.js', array(), false, false);
-		wp_enqueue_script('dci-clndr-it', get_template_directory_uri() . '/assets/js/components/clndr/it.js', array(), false, false);
-	}
-
 	if (is_singular() && comments_open() && get_option('thread_comments')) {
 		wp_enqueue_script('comment-reply');
 	}
@@ -259,18 +251,17 @@ function load_eventi_page($posts) {
 		$post_per_page = max(0, intval($_POST['post_per_page'] ?? 0)) ?: 9;
 
 		$eventi = [];
-        $oggi_timestamp = time();
+        // stesso filtro e stesso ordine della prima pagina (template-parts/argomento/eventi-detail.php)
+        $oggi_timestamp = current_time('timestamp');
 
 		usort($posts, function($a, $b) {
-            $data_inizio_a = get_post_meta($a->ID, '_dci_evento_data_orario_inizio', true);
-            $data_inizio_b = get_post_meta($b->ID, '_dci_evento_data_orario_inizio', true);
-            return $data_inizio_a <=> $data_inizio_b;
+            return [(int) get_post_meta($a->ID, '_dci_evento_data_orario_fine', true), $a->post_date, $a->ID]
+                <=> [(int) get_post_meta($b->ID, '_dci_evento_data_orario_fine', true), $b->post_date, $b->ID];
         });
 
 		foreach($posts as $evento){
-			$start_timestamp = get_post_meta($evento->ID, '_dci_evento_data_orario_inizio', true);
-			$end_timestamp = get_post_meta($evento->ID, '_dci_evento_data_orario_fine', true);
-			if($start_timestamp >= $oggi_timestamp || $end_timestamp >= $oggi_timestamp){
+			$end_timestamp = (int) get_post_meta($evento->ID, '_dci_evento_data_orario_fine', true);
+			if($end_timestamp >= $oggi_timestamp){
 				array_push($eventi, $evento);
 			}
 		}
@@ -298,9 +289,6 @@ function load_eventi_page($posts) {
 		];
 }
 
-add_action('wp_ajax_load_eventi_page', 'load_eventi_page');
-add_action('wp_ajax_nopriv_load_eventi_page', 'load_eventi_page');
-
 function load_notizie_page($posts) {
 
     ob_start();
@@ -314,9 +302,6 @@ function load_notizie_page($posts) {
 
     return $html;
 }
-
-add_action('wp_ajax_load_notizie_page', 'load_notizie_page');
-add_action('wp_ajax_nopriv_load_notizie_page', 'load_notizie_page');
 
 function load_card_page() {
 	$term = $_POST['term'];
@@ -386,6 +371,7 @@ function get_card_content($card_visibili){
 			$descrizione_breve = dci_get_meta("descrizione_breve", '', $post->ID);
 			$img = get_the_post_thumbnail_url($post) ?? '';
 			$tipo = '';
+			$link = get_permalink($post);
 
 			switch ($post->post_type) {
 				case 'luogo':
@@ -415,13 +401,13 @@ function get_card_content($card_visibili){
 					$tipo_organizzazione = get_the_terms($post->ID, 'tipi_unita_organizzativa');
 					$tipo = ('
 						<span class="text-decoration-none title-xsmall-bold mb-2 category text-uppercase text-primary">'.
-						$tipo_organizzazione[0]->name.
+						($tipo_organizzazione[0]->name ?? '').
 						'</span>
 					');
 				break;
 				
 				case 'sito_tematico':
-					$post->guid = dci_get_meta("link", '_dci_sito_tematico_', $post->ID);
+					$link = dci_get_meta("link", '_dci_sito_tematico_', $post->ID);
 					$tipo = ('
 						<span class="text-decoration-none title-xsmall-bold mb-2 category text-uppercase text-primary">
 						Sito tematico
@@ -453,7 +439,7 @@ function get_card_content($card_visibili){
 				'title' => $card_title ?? false,
 				'desc' => $descrizione_breve ?? false,
 				'head' => $tipo ?? false,
-				'link' => $post->guid ?? false,
+				'link' => $link,
 				'img' => $img ?? false
 			];
 
@@ -462,9 +448,6 @@ function get_card_content($card_visibili){
 	}
 	return $content;
 }
-add_action('wp_ajax_get_card_content', 'get_card_content');
-add_action('wp_ajax_nopriv_get_card_content', 'get_card_content');
-
 function add_menu_link_class($atts, $item, $args)
 {
 	if (property_exists($args, 'link_class')) {
@@ -532,8 +515,7 @@ function menu_item_desc($item_id, $item)
 
 	$imgid = get_post_meta($item_id, 'menu_item_logo', true);
 
-	if ($imgid)
-		$img = wp_get_attachment_url($imgid);
+	$img = $imgid ? wp_get_attachment_url($imgid) : '';
 ?>
 	<br>
 	<p>
@@ -581,12 +563,16 @@ function getFileSizeAndFormat($url, $attachment_id = 0) {
         $content_length = isset($headers['content-length']) ? intval($headers['content-length']) : 0;
     }
 
+    $info_file = pathinfo($url);
+    $file_format = strtoupper(isset($info_file['extension']) ? $info_file['extension'] : '');
+
+    if (!$content_length) {
+        return $file_format;
+    }
+
     $base = log($content_length, 1024);
     $suffixes = array('', 'Kb', 'Mb', 'Gb', 'Tb');
     $size_formatted = round(pow(1024, $base - floor($base)), 2) . ' ' . $suffixes[floor($base)];
-
-    $info_file = pathinfo($url);
-    $file_format = strtoupper(isset($info_file['extension']) ? $info_file['extension'] : '');
 
     return $file_format . ' ' . $size_formatted;
 }

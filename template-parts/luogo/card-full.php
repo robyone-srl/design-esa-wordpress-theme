@@ -4,7 +4,7 @@ global $post;
 $prefix = '_dci_luogo_';
 $img = !empty(get_the_post_thumbnail_url($post->ID))
     ? get_the_post_thumbnail_url($post->ID)
-    : get_template_directory_uri()."\assets\placeholders\img-placeholder-500x384.png";
+    : get_template_directory_uri()."/assets/placeholders/img-placeholder-500x384.png";
 
 $descrizione = dci_get_meta('descrizione_breve', $prefix, $post->ID);
 $tipi_luogo = get_the_terms($post->ID,'tipi_luogo');

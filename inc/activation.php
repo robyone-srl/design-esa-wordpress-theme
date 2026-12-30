@@ -173,7 +173,7 @@ function recursionInsertTaxonomy($array, $tax_name, $parent_id = null) {
             if (!term_exists( $key , $tax_name)) {
                 $parent = $parent_id !== null ? wp_insert_term( $key, $tax_name, array("parent" => $parent_id)) : wp_insert_term( $key, $tax_name );
                 if(is_array($parent)){
-                    recursionInsertTaxonomy($value, $tax_name, $parent['term_taxonomy_id']);
+                    recursionInsertTaxonomy($value, $tax_name, $parent['term_id']);
                 }
             } else {
                 //se il padre esiste già ma il figlio no (get id del padre in base al termine...)
@@ -344,7 +344,7 @@ function updateTipiDocumento() {
 
 
 function updatePageDescription($page_title, $description) {
-    $page= get_page_by_title( $page_title);
+    $page= dci_get_page_by_title( $page_title);
     if (dci_get_meta('descrizione','_dci_page_',$page->ID)==''){
         update_post_meta( $page->ID, '_dci_page_descrizione', $description );
     }
@@ -362,7 +362,7 @@ function insertPages($pagine, $parent_id = 0) {
         }
 
         if (!isset($page_id)) {
-            $page = get_page_by_title($pagina['title']);
+            $page = dci_get_page_by_title($pagina['title']);
             $page_id = $page->ID;
         }
 
@@ -545,7 +545,7 @@ function dci_create_custom_menu_item($item_name,  $menu_id, $link = '#') {
 }
 
 function dci_create_page_menu_item($page_name, $menu_id ,$label = '') {
-    $page= get_page_by_title( $page_name);
+    $page= dci_get_page_by_title( $page_name);
     $item_label =  ($label !== '') ? $label : $page_name;
     if ($page) {
        wp_update_nav_menu_item($menu_id, 0, array(
@@ -597,7 +597,7 @@ function dci_create_page_template($name, $slug, $template, $parent_id = '', $con
     $new_page_title    = $name;
     $new_page_content  = $content;
     $new_page_template = $template ? 'page-templates/'.$template.'.php' : '';
-    $page_check        = get_page_by_title( $new_page_title);
+    $page_check        = dci_get_page_by_title( $new_page_title);
 
     $new_page = array(
         'post_type'    => 'page',

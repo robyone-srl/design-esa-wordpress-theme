@@ -91,11 +91,13 @@ get_header();
                                                                     <span>Risposta</span>
                                                                     </a>
                                                                 </li>
+                                                                <?php if (dci_get_meta('correlato', '_dci_domanda_frequente_', $post->ID)) { ?>
                                                                 <li class="nav-item">
                                                                     <a class="nav-link" href="#contenuti_evidenza">
                                                                     <span>Contenuti correlati</span>
                                                                     </a>
                                                                 </li>
+                                                                <?php } ?>
                                                                 <li class="nav-item">
                                                                     <a class="nav-link" href="#more-info">
                                                                     <span>Ulteriori informazioni</span>

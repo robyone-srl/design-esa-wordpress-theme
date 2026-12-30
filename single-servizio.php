@@ -63,7 +63,7 @@ get_header();
 
         // valori per metatag
         $categorie = get_the_terms($post, 'categorie_servizio');
-        $categoria_servizio = $categorie[0]->name;
+        $categoria_servizio = $categorie[0]->name ?? '';
         $ipa = dci_get_meta('codice_ente_erogatore');
         $copertura_geografica = dci_get_wysiwyg_field("copertura_geografica");
         if ($uo_id ?? null) {
@@ -562,7 +562,8 @@ get_header();
                                                 $fase = get_post($fase_id);
                                                 $data = dci_get_meta('data_fase', '_dci_fase_', $fase_id);
                                                 $arrdata =  explode("-", $data);
-                                                $monthName = date_i18n('M', mktime(0, 0, 0, $arrdata[1], 10)); // March
+                                                if (count($arrdata) !== 3) $arrdata = array('', '', '');
+                                                $monthName = $arrdata[1] ? date_i18n('M', mktime(0, 0, 0, $arrdata[1], 10)) : ''; // March
                                             ?>
                                                 <div class="calendar-date">
                                                     <div class="calendar-date-day">
@@ -741,7 +742,7 @@ get_header();
                                 <div class="col-12 mb-30">
                                     <span class="text-paragraph-small">Argomenti:</span>
                                     <ul class="d-flex flex-wrap gap-2 mt-10 mb-30">
-                                        <?php foreach ($argomenti as $item) { ?>
+                                        <?php foreach ($argomenti ?: [] as $item) { ?>
                                             <li>
                                                 <a href="<?php echo get_term_link($item); ?>" class="chip chip-simple" data-element="service-topic">
                                                     <span class="chip-label">

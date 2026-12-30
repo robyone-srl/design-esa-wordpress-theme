@@ -63,7 +63,7 @@ if(!function_exists("dci_get_children_pages")) {
        );
 
         if ($parent !== '') {
-            $page = get_page_by_title($parent);
+            $page = dci_get_page_by_title($parent);
             $args['child_of'] =  $page->ID ;
             if ($only_direct) {
                 $args['parent'] =  $page->ID ;
@@ -87,6 +87,23 @@ if(!function_exists("dci_get_children_pages")) {
         }
         return $result;
     }
+}
+
+/**
+ * restituisce la prima pagina con il titolo indicato (get_page_by_title() è deprecata da WP 6.2)
+ * @param string $title
+ * @return WP_Post|null
+ */
+function dci_get_page_by_title($title) {
+    $pagine = get_posts(array(
+        'post_type'        => 'page',
+        'title'            => $title,
+        'post_status'      => 'all',
+        'numberposts'      => 1,
+        'orderby'          => 'post_date ID',
+        'order'            => 'ASC',
+    ));
+    return $pagine[0] ?? null;
 }
 
 if(!function_exists("dci_get_children_pages_by_path")) {
@@ -471,7 +488,7 @@ if(!function_exists("dci_get_current_group")) {
 
         if ( is_archive()  ) {
             //console_log('ARCHIVIO');
-            $tipo_post = get_queried_object() -> name;
+            $tipo_post = get_queried_object() -> name ?? '';
             return  dci_get_group($tipo_post);
         }
 
@@ -1300,6 +1317,8 @@ if(!function_exists("dci_get_attachment_id_by_url")) {
 
 if(!function_exists("dci_get_img")) {
     function dci_get_img( $url, $classes = '', $size = null ) {
+        if (!$url) return;
+
         $img_id = dci_get_attachment_id_by_url($url);
         $img_post = $img_id ? get_post($img_id) : null;
 
@@ -1309,7 +1328,7 @@ if(!function_exists("dci_get_img")) {
 
         $img = '<img src="'.$scaled_url.'" ';        
         if ($classes) $img .= 'class="'.$classes.'" ';
-        if ($image_alt) $img .= 'alt="'.$image_alt.'" ';
+        $img .= 'alt="'.esc_attr($image_alt).'" ';
         if ($image_title) $img .= 'title="'.$image_title.'" ';
         $img .= '/>';
 

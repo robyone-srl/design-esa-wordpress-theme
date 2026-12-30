@@ -85,7 +85,7 @@ get_header();
                                             
                                             <h2 class="visually-hidden">Dettagli dell'incarico</h2>
                                             <p class="subtitle-small mb-3" data-element="service-description">
-										        Incarico <?php echo strtolower($tipo_incarico[0]->name); ?> 
+										        Incarico <?php echo strtolower($tipo_incarico[0]->name ?? ''); ?> 
                                                 <?php if($persona != "") { ?>
                                                 assunto da <?php echo $persona->post_title ?>
                                                 <?php } ?>

@@ -229,7 +229,7 @@ function dci_get_first_level_pages_options($addnone=false) {
  */
 function dci_get_children_pages_options($parent = '',$addnone=false) {
     if($parent !== ''){
-        $page = get_page_by_title( $parent );
+        $page = dci_get_page_by_title( $parent );
         $pages = get_pages(array('child_of'=>$page->ID));
     }
     else

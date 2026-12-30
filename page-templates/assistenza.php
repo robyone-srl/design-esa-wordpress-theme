@@ -160,7 +160,7 @@ get_header();
                                     <div class="card has-bkg-grey shadow-sm p-big">
                                         <div class="card-header border-0 p-0 mb-lg-30">
                                             <div class="d-flex">
-                                                <h2 class="title-xxlarge mb-0" id="request">Richiesta</h2>
+                                                <h2 class="title-xxlarge mb-0">Richiesta</h2>
                                             </div>
                                         </div>
                                         <div class="card-body p-0">

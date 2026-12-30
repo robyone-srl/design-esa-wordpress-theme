@@ -17,7 +17,7 @@ get_header();
 			$visualizzazione_eventi = dci_get_option('vivi_visualizzazione_eventi', 'vivi') ?? 'in-evidenza';
 			$img = !empty(dci_get_option('immagine', 'vivi'))
     			? dci_get_option('immagine', 'vivi')
-    			: get_template_directory_uri()."\assets\placeholders\img-placeholder-500x384.png";
+    			: get_template_directory_uri()."/assets/placeholders/img-placeholder-500x384.png";
 			$didascalia = dci_get_option('didascalia', 'vivi');
 			?>
 			<?php get_template_part("template-parts/hero/hero"); ?>

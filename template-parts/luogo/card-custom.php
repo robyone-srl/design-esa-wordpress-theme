@@ -23,6 +23,7 @@ if(trim(dci_get_meta("circoscrizione_$luogo_option_name")))
 		<small class="d-block"><?php echo implode(" - ", $arrq);  ?></small>
 	</div><!-- /card-header -->
 
+	<?php if(!empty($posizione_gps["lat"]) && !empty($posizione_gps["lng"])) { ?>
 	<div class="card-body p-0">
 		<div class="row variable-gutters">
 			<div class="col-lg-12">
@@ -32,10 +33,12 @@ if(trim(dci_get_meta("circoscrizione_$luogo_option_name")))
 			</div><!-- /col-lg-12 -->
 		</div><!-- /row -->
 	</div><!-- /card-body -->
+	<?php } ?>
 </div><!-- /card card-bg rounded -->
 
+<?php if(!empty($posizione_gps["lat"]) && !empty($posizione_gps["lng"])) { ?>
 <script>
-    jQuery(function() {
+    document.addEventListener('DOMContentLoaded', function() {
         var mymap = L.map('map_<?php echo $c; ?>', {
             zoomControl: false,
             scrollWheelZoom: false
@@ -50,4 +53,5 @@ if(trim(dci_get_meta("circoscrizione_$luogo_option_name")))
         }).addTo(mymap);
     });
 </script>
-<?php } ?>
+<?php }
+} ?>

@@ -82,8 +82,8 @@ get_header();
                                 </div>
                                 <span class="autocomplete-icon" aria-hidden="true">
                                 <svg class="icon icon-sm"><use href="#it-search"></use></svg>
+                                </span>
                                 </div>
-                                </span>              
                             </div>
                         </div>
                     </div>

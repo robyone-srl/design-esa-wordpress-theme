@@ -537,13 +537,14 @@ function get_post_admin(){
     $post = get_post( $post_id );
 
 	}
-	return $post->ID;
+	return $post->ID ?? 0;
 }
 
 function dci_get_uo_figlia_id($field_args, $field){
 	
 
 	$post = get_post_admin();
+    if (!$post) return array();
 
 
     $args = [
@@ -559,7 +560,7 @@ function dci_get_uo_figlia_id($field_args, $field){
         $id_genitore_uo = get_post_meta($uo->ID, '_dci_unita_organizzativa_unita_organizzativa_genitore');
 
         if(isset($id_genitore_uo) && is_array($id_genitore_uo)){
-            foreach($id_genitore_uo[0] as $id_g){
+            foreach((array) ($id_genitore_uo[0] ?? []) as $id_g){
                 
                 if(intval($id_g) == $post){
                     $unita_organizzate[] = $uo->ID;
@@ -587,7 +588,7 @@ function dci_get_uo_figlia($post){
         $id_genitore_uo = get_post_meta($uo->ID, '_dci_unita_organizzativa_unita_organizzativa_genitore');
 
         if(isset($id_genitore_uo) && is_array($id_genitore_uo) && count($id_genitore_uo) > 0){
-            foreach($id_genitore_uo[0] as $id_g){
+            foreach((array) ($id_genitore_uo[0] ?? []) as $id_g){
                 if(intval($id_g) == $post){
                     $unita_organizzate[] = $uo->ID;
                 }   

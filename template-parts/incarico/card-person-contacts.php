@@ -24,7 +24,7 @@
         $punti_contatto = dci_get_meta('punti_contatto', $prefix, $persona->ID);
     }
 
-    foreach ($punti_contatto as $pc_id) {
+    foreach ($punti_contatto ?: [] as $pc_id) {
         $contatto = dci_get_full_punto_contatto($pc_id);
         array_push($contatti, $contatto);
     }

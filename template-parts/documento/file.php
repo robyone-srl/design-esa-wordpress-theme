@@ -5,7 +5,7 @@ $attach = get_post($idfile);
 $filetocheck = get_attached_file($idfile);
 
 if($nomefile == "") {
-	$path_parts = pathinfo($attach->guid);
+	$path_parts = pathinfo(wp_get_attachment_url($attach->ID));
 } else {
 	$path_parts = pathinfo($nomefile);
 }
@@ -88,7 +88,7 @@ if(trim($ptitle) == ""){
 				</div>
 				<div class="col">
 					<h3 class="card-title h5 ">
-						<a target="_blank" href="<?php echo $attach->guid; ?>"><?php echo $ptitle; ?></a>
+						<a target="_blank" href="<?php echo wp_get_attachment_url($attach->ID); ?>"><?php echo $ptitle; ?></a>
 					</h3>
 
 					<div class="card-text">

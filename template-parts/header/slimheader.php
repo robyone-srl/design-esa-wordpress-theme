@@ -8,7 +8,11 @@ $barra_superiore_light = dci_get_option("tema_chiaro_nav_superiore", 'grafica');
     <div class="row">
       <div class="col-12">
         <div class="it-header-slim-wrapper-content">
+          <?php if (dci_get_option("url_sito_regione")) { ?>
           <a class="d-lg-block navbar-brand" target="_blank" href="<?php echo dci_get_option("url_sito_regione"); ?>" aria-label="Vai al portale <?php echo dci_get_option("nome_regione"); ?> - link esterno - apertura nuova scheda" title="Vai al portale <?php echo dci_get_option("nome_regione"); ?>"><?php echo dci_get_option("nome_regione"); ?></a>
+          <?php } else { ?>
+          <span class="d-lg-block navbar-brand"><?php echo dci_get_option("nome_regione"); ?></span>
+          <?php } ?>
 
           <div class="it-header-slim-right-zone" role="navigation">
             

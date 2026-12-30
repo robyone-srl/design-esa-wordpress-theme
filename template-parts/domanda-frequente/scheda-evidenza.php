@@ -12,14 +12,14 @@ if(isset($post)){
         $post_type = 'Pagina';
     }else if($post->post_type != null && $post->post_type != ''){
         $post_T = dci_get_group($post->post_type);
-        $page_p = get_page_by_path($post_T);
+        $page_p = get_page_by_path($post_T ?? '');
         $post_type = $page_p != null ? $page_p->post_title : null;
     }
 
     //$post_type = $post->post_type == 'page' ? 'Pagina' : get_page_by_path( dci_get_group($post->post_type) )->post_title;
 
     $page_macro_slug = dci_get_group($post->post_type);
-    $page_macro = get_page_by_path($page_macro_slug);
+    $page_macro = get_page_by_path($page_macro_slug ?? '');
 
     if (!isset($title_level) || $title_level === null || trim($title_level) === '') {
         $titleheading = "h3"; 

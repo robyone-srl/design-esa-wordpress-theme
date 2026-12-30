@@ -6,7 +6,6 @@
 	//Per selezionare i contenuti in evidenza tramite configurazione
 	$luoghi = dci_get_option('luoghi_evidenziati','luoghi');
 
-	$url_luoghi = get_permalink( get_page_by_title('Luoghi') );
 	if (is_array($luoghi) && count($luoghi)) {
 ?>
 

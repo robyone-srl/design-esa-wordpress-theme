@@ -210,7 +210,7 @@ get_header();
                     </div>
 
                     <?php if($appuntamenti_genitore != null){ ?>
-                        <div id="appuntamenti" class="it-page-section mb-5">
+                        <div id="evento-genitore" class="it-page-section mb-5">
                             <h3 class="h4 mb-3">Evento Genitore</h3>
                             <div class="card-wrapper card-teaser-wrapper card-teaser-wrapper-equal">
                                 <?php

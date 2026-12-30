@@ -729,18 +729,18 @@ function dci_servizio_set_post_content( $data ) {
         }
 
         $come_fare = '';
-        if (isset($_POST['_dci_servizio_box_come_fare'])) {
-            $come_fare = $_POST['_dci_servizio_box_come_fare'];
+        if (isset($_POST['_dci_servizio_come_fare'])) {
+            $come_fare = $_POST['_dci_servizio_come_fare'];
         }
 
         $cosa_ottieni = '';
-        if (isset($_POST['_dci_servizio_box_cosa_ottieni'])) {
-            $cosa_ottieni = $_POST['_dci_servizio_box_cosa_ottieni'];
+        if (isset($_POST['_dci_servizio_output'])) {
+            $cosa_ottieni = $_POST['_dci_servizio_output'];
         }
 
         $desinatari = '';
-        if (isset($_POST['_dci_servizio_box_destinatari'])) {
-            $desinatari = $_POST['_dci_servizio_box_destinatari'];
+        if (isset($_POST['_dci_servizio_a_chi_e_rivolto'])) {
+            $desinatari = $_POST['_dci_servizio_a_chi_e_rivolto'];
         }
 
         $procedure = '';
@@ -749,8 +749,8 @@ function dci_servizio_set_post_content( $data ) {
         }
 
         $tempi = '';
-        if (isset($_POST['_dci_servizio_box_tempi'])) {
-            $tempi = $_POST['_dci_servizio_box_tempi'];
+        if (isset($_POST['_dci_servizio_tempi_text'])) {
+            $tempi = $_POST['_dci_servizio_tempi_text'];
         }
 
         $costi = '';

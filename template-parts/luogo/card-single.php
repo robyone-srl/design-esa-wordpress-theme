@@ -73,6 +73,7 @@ if(!empty($childof)) {
 		<?php } ?>
 	</div><!-- /card-header -->
 
+    <?php if(!empty($posizione_gps["lat"]) && !empty($posizione_gps["lng"])) { ?>
     <div class="card-body p-0">
         <div class="map-wrapper">
             <div class="map" id="map_all"></div>
@@ -80,7 +81,7 @@ if(!empty($childof)) {
 	</div><!-- /card-body -->
 
     <script>
-        jQuery(function() {
+        document.addEventListener('DOMContentLoaded', function() {
             var mymap = L.map('map_all', {
                 zoomControl: true,
                 scrollWheelZoom: false
@@ -108,6 +109,7 @@ if(!empty($childof)) {
         </svg>
         <a title="Indicazioni stradali di <?php echo addslashes($indirizzo); ?>" href="https://www.google.com/maps/dir/<?php echo $posizione_gps["lat"]; ?>,<?php echo $posizione_gps["lng"]; ?>/@<?php echo $posizione_gps["lat"]; ?>,<?php echo $posizione_gps["lng"]; ?>,15z?hl=it">Indicazioni stradali su Google Maps</a>
     </div>
+    <?php } ?>
 </div>
 
     

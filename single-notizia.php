@@ -145,11 +145,13 @@ get_header();
                                                                     </a>
                                                                 </li>
                                                                 <?php } ?>
+                                                                <?php if ($a_cura_di) { ?>
                                                                 <li class="nav-item">
                                                                     <a class="nav-link" href="#a-cura-di">
                                                                     <span>A cura di</span>
                                                                     </a>
                                                                 </li>
+                                                                <?php } ?>
 
                                                                 <?php if ($punti_contatto && is_array($punti_contatto) && count($punti_contatto) > 0) { ?>
                                                                     <li class="nav-item">
@@ -223,7 +225,7 @@ get_header();
                                 </svg>
                                 <div class="card-body">
                                 <h3 class="card-title">
-                                    <a class="text-decoration-none" href="<?php echo get_the_guid($allegato); ?>" aria-label="Scarica l'allegato <?php echo $allegato->post_title; ?>" title="Scarica l'allegato <?php echo $allegato->post_title; ?>">
+                                    <a class="text-decoration-none" href="<?php echo $all_url; ?>" aria-label="Scarica l'allegato <?php echo $allegato->post_title; ?>" title="Scarica l'allegato <?php echo $allegato->post_title; ?>">
                                         <?php echo $allegato->post_title; ?>
                                     </a>
                                 </h3>
@@ -295,6 +297,7 @@ get_header();
                         </article>
                         <?php }?>
 
+                    <?php if ($a_cura_di) { ?>
                     <article class="it-page-section anchor-offset mt-5">
                         <h2 id="a-cura-di" class="h3">A cura di</h2>
                         <div class="row">
@@ -308,6 +311,7 @@ get_header();
 							</div>							
 						</div>
                     </article>
+                    <?php } ?>
 
                     <?php if ($punti_contatto && is_array($punti_contatto) && count($punti_contatto) > 0) { ?>
                             

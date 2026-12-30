@@ -399,7 +399,7 @@ class Breadcrumb_Trail {
 						if ( !$plural_name && post_type_exists( $type_slug ) ) {
 							$plural_name = get_post_type_object( $type_slug )->labels->name;
 						}
-						$this->items[] =  "<a href='".get_permalink( get_page_by_title($plural_name))."'>".$plural_name."</a>";
+						$this->items[] =  "<a href='".get_permalink( dci_get_page_by_title($plural_name))."'>".$plural_name."</a>";
 						
 						$terms = get_the_terms(get_the_ID(),'tipi_evento');
 						if($terms){
@@ -421,13 +421,12 @@ class Breadcrumb_Trail {
                         return;
                         break;
                     case 'Novità':
-						$post = get_post(get_the_ID());
-						if ( is_object( $post ) ){
-							$terms = wp_get_object_terms( $post->ID, 'tipi_notizia' );
-						}
+						$terms = get_the_terms( get_the_ID(), 'tipi_notizia' );
 						
                         $this->items[] =  "<a href='".home_url("novita")."'>".__("Novità", "design_comuni_italia")."</a>";
-						$this->items[] =  "<a href='".get_term_link($terms[0]->term_taxonomy_id)."'>".$terms[0]->name."</a>";
+						if ( is_array( $terms ) ) {
+							$this->items[] =  "<a href='".get_term_link($terms[0])."'>".$terms[0]->name."</a>";
+						}
 
 						$this->items[] = get_the_title();
                         return;
@@ -772,7 +771,13 @@ class Breadcrumb_Trail {
 				// Core filter hook.
 				$label = apply_filters( 'post_type_archive_title', $label, $post_type_object->name );
 
-			    $this->items[] = sprintf( '<a href="%s">%s</a>', esc_url( get_post_type_archive_link( $post_type_object->name ) ), $label );
+			    // i tipi senza archivio (es. eventi) hanno una pagina con lo stesso nome
+			    $url = get_post_type_archive_link( $post_type_object->name );
+			    $pagina = $url ? null : dci_get_page_by_title( $label );
+			    if ( $pagina )
+			        $url = get_permalink( $pagina );
+
+			    $this->items[] = $url ? sprintf( '<a href="%s">%s</a>', esc_url( $url ), $label ) : $label;
 			}
 		}
 

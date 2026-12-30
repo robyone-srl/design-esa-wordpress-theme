@@ -19,7 +19,7 @@ if($img){ ?>
 				<?php } ?>
              	<div class="card-body px-3 pb-3 <?php echo !$hideType ? '' : 'pt-3' ; ?>">
                     <h4 class="card-title text-paragraph-medium u-grey-light">
-                        <a class="text-decoration-none" href="<?= $post->guid ?>" data-element="service-link"><?php echo $post->post_title; ?></a>
+                        <a class="text-decoration-none" href="<?= get_permalink($post) ?>" data-element="service-link"><?php echo $post->post_title; ?></a>
                     </h4>
 	            <p class="text-paragraph-card u-grey-light m-0">
 					<?php echo $descrizione_breve; ?>
@@ -54,7 +54,7 @@ if($img){ ?>
 				<?php } ?>
              <div class="card-body px-3 pb-3 <?php echo !$hideType ? '' : 'pt-3' ; ?>">
                 <h4 class="card-title text-paragraph-medium u-grey-light">
-		            <a href="<?= $post->guid ?>" class="text-decoration-none"><?= $post->post_title; ?></a>
+		            <a href="<?= get_permalink($post) ?>" class="text-decoration-none"><?= $post->post_title; ?></a>
 	            </h4>
 	            <p class="text-paragraph-card u-grey-light m-0">
 					<?php echo $descrizione_breve; ?>

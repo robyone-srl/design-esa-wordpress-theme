@@ -143,13 +143,13 @@ $posts = get_posts($args);
                     <div class="col-12 col-sm-3 col-lg-3 d-none d-sm-block">
                         <div class="section-thumb thumb-large mx-3">
                             <?php if($image_url) {
-                                echo "<img src='".$image_url."' />";
+                                echo "<img src='".$image_url."' alt='' />";
                             } ?>
                         </div><!-- /section-thumb -->
                     </div><!-- /col-lg-2 -->
                     <div class="col-12 col-sm-9 col-md-8 col-lg-8 offset-lg-1 d-flex align-items-center">
                         <div class="section-title">
-                            <h2 class="mb-3"><?php echo dci_get_display_name($author_id); ?></h2>
+                            <h1 class="h2 mb-3"><?php echo dci_get_display_name($author_id); ?></h1>
                             <p><?php echo $str_ruolo; ?></p>
                         </div><!-- /title-section -->
                     </div><!-- /col-lg-5 col-md-8 -->
@@ -165,7 +165,7 @@ $posts = get_posts($args);
                             <div class="aside-title">
                                 <a class="toggle-link-list" data-toggle="collapse" href="#lista-paragrafi" role="button" aria-expanded="true" aria-controls="lista-paragrafi">
                                     <span><?php _e("Dettagli della persona", "design_comuni_italia"); ?></span>
-                                    <svg class="icon icon-toggle svg-arrow-down-small"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#svg-arrow-down-small"></use></svg>
+                                    <svg class="icon icon-toggle"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#it-expand"></use></svg>
                                 </a>
                             </div>
                             <div id="lista-paragrafi" class="link-list-wrapper collapse show">

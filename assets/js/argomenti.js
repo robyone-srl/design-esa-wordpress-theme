@@ -183,12 +183,8 @@ function requestPageContent(action, container, page, slugArgomento, postType, it
                 cardWrapper.empty();
 
                 if (postType == 'novita' || postType == 'evento') {
-                    console.log('dentro');
-                    var item = response.data;
-                    console.log(response.data.data);
                     cardWrapper.html(response.data.data);
                 } else {
-                    console.log('fuori');
                     response.data.data.forEach(function (post) {
 
                         var cardHTML = createCardHTML(post);

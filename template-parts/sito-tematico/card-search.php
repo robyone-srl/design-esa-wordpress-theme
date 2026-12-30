@@ -17,7 +17,7 @@ if($img){ ?>
                 </div>
                 <div class="card-body ps-3 pb-3">
                     <h4 class="card-title text-paragraph-medium u-grey-light">
-                        <a class="text-decoration-none" href="<?= $post->guid ?>" data-element="service-link"><?php echo $post->post_title; ?></a>
+                        <a class="text-decoration-none" href="<?= $link ?>" data-element="service-link"><?php echo $post->post_title; ?></a>
                     </h4>
                     <p class="text-paragraph-card u-grey-light m-0"><?php echo $descrizione_breve; ?></p>
                 </div>

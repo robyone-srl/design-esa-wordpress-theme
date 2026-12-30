@@ -443,7 +443,7 @@ get_header();
                                     <h2 class="h3 my-2">Contatti</h2>
                                     
                                     <div class="row mb-4"> <?php 
-                                        foreach ($punti_contatto as $pc_id) { 
+                                        foreach ($punti_contatto ?: [] as $pc_id) { 
                                             $contatto = get_post($pc_id);
                                             if(isset($contatto)){?>
                                                 <div class="col-xl-6 col-lg-8 col-md-12 ">

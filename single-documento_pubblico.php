@@ -159,11 +159,13 @@ get_header();
                                                                     }
                                                                 }else{ ?>
 
+                                                                    <?php if( $ufficio_responsabile ) { ?>
                                                                     <li class="nav-item">
                                                                         <a class="nav-link" href="#ufficio_responsabile">
                                                                             <span>Ufficio responsabile</span>
                                                                         </a>
                                                                     </li>
+                                                                    <?php } ?>
 
                                                                     <?php if( $autori) { ?>
                                                                     <li class="nav-item">
@@ -173,11 +175,13 @@ get_header();
                                                                     </li>
                                                                     <?php } ?>
 
+                                                                    <?php if( $licenza ) { ?>
                                                                     <li class="nav-item">
                                                                         <a class="nav-link" href="#licenza_distribuzione">
                                                                             <span>Licenza di distribuzione</span>
                                                                         </a>
-                                                                    </li>																
+                                                                    </li>
+                                                                    <?php } ?>																
 
                                                                     <?php if( $servizi && count($servizi) ) { ?>
                                                                     <li class="nav-item">
@@ -312,6 +316,7 @@ get_header();
 
                             <?php if($modalita_pagina == 'onlydesc'){ ?>
 
+                                <?php if ($ufficio_responsabile) { ?>
                                 <section id="ufficio_responsabile" class="it-page-section mb-5">
                                     <h2 class="h3 mb-3">Ufficio responsabile</h2>
                                     <div class="card-wrapper card-teaser-wrapper card-teaser-wrapper-equal">
@@ -322,6 +327,7 @@ get_header();
                                         } ?>
                                     </div>
                                 </section>
+                                <?php } ?>
 
                                 <?php if ($autori &&  is_array($autori) && count($autori)) { ?>
                                 <section id="autore" class="it-page-section mb-5">

@@ -215,7 +215,7 @@ get_header();
                         !empty($uo_id) || !empty($incarichi)     
                     ) { ?>
                         <article id="contacts" class="it-page-section mb-30 richtext-wrapper lora">
-                            <h2 class="mb-3 h3" id="contacts">Contatti</h2> <?php 
+                            <h2 class="mb-3 h3">Contatti</h2> <?php 
                             if ($mostra_prenota_appuntamento) { ?>
                                 <button type="button" class="btn btn-outline-primary t-primary bg-white mobile-full mb-3" onclick="location.href='<?php echo dci_get_template_page_url('page-templates/prenota-appuntamento.php'); ?>';" data-element="service-booking-access">
                                     <span class="">Prenota appuntamento</span>

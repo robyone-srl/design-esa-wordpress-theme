@@ -96,7 +96,7 @@ function dci_register_grafica_options(){
 
 function custom_comuni_css_file_option_update(string $object_id, array $updated, CMB2 $cmb) {
     global $CSS_NAME_COMUNI;
-    if(!isset($cmb->data_to_save['use_comuni_css'])){
+    if(!isset($cmb->data_to_save['use_comuni_css']) && file_exists(dci_get_custom_css_file_path($CSS_NAME_COMUNI))){
         unlink(dci_get_custom_css_file_path($CSS_NAME_COMUNI));
     }
 
@@ -125,7 +125,8 @@ add_action('wp_enqueue_scripts', 'load_comuni_custom_css');
 function custom_icons_css_file_option_update(string $object_id, array $updated, CMB2 $cmb) {
     global $CSS_NAME_ICONS;
     if(!isset($cmb->data_to_save['use_icons_css'])){
-        unlink(dci_get_custom_css_file_path($CSS_NAME_ICONS));
+        if(file_exists(dci_get_custom_css_file_path($CSS_NAME_ICONS)))
+            unlink(dci_get_custom_css_file_path($CSS_NAME_ICONS));
         wp_deregister_style('dci-icons');
     }
 

@@ -22,7 +22,7 @@ $query = new WP_Query(array(
             'type' => 'NUMERIC'
         )
     ),
-    'orderby' => array('fine' => 'ASC', 'date' => 'ASC'),
+    'orderby' => array('fine' => 'ASC', 'date' => 'ASC', 'ID' => 'ASC'),
     'ignore_sticky_posts' => true,
     'suppress_filters' => true,
 ));

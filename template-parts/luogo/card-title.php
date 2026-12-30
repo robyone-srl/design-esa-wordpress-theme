@@ -1,5 +1,6 @@
 <?php
-global $luogo, $show_descrizione, $show_contatti;
+global $luogo, $show_descrizione, $show_contatti, $title_level;
+$livello_titolo = $title_level ?: 4;
 
 $prefix = '_dci_luogo_';
 
@@ -31,7 +32,7 @@ if($show_contatti) {
         $punti_contatto = dci_get_meta("punti_contatto", $prefix, $luogo->ID);
         $prefix = '_dci_punto_contatto_';
         $contatti = array();
-        foreach ($punti_contatto as $pc_id) {
+        foreach ($punti_contatto ?: [] as $pc_id) {
             $contatto = dci_get_full_punto_contatto($pc_id);
             $contatto["post_title"] = get_post($pc_id)->post_title;
             array_push($contatti, $contatto);
@@ -87,9 +88,9 @@ if($show_contatti) {
                             foreach ($contatti as $full_contatto) { ?>
                             <div class="card-text my-3">
                                 <?php if (is_countable($punti_contatto) && count($punti_contatto) > 1) : ?>
-                                    <h<?php echo $title_level; ?> class="h6">
+                                    <h<?php echo $livello_titolo; ?> class="h6">
                                         <?php echo $full_contatto["post_title"] ?>
-                                    </h<?php echo $title_level; ?>>
+                                    </h<?php echo $livello_titolo; ?>>
                                 <?php endif; ?>
                                 <?php if (array_key_exists('indirizzo', $full_contatto) && is_array($full_contatto['indirizzo']) && count($full_contatto['indirizzo'])) {
                                     echo '<div class="mb-3">';
