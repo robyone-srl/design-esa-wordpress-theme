@@ -876,6 +876,7 @@ function dci_ajax_perform_uo_bulk_migration_handler() {
 
 
 /**
+ * Vecchia home: da eliminare, vedi dci_converti_home_sezioni().
  * Gestore AJAX per l'operazione di migrazione massiva EVIDENZA.
  */
 add_action( 'wp_ajax_dci_perform_evidenza_bulk_migration', 'dci_ajax_perform_evidenza_bulk_migration_handler' );

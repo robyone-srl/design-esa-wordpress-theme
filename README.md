@@ -16,13 +16,14 @@
     - [**Da dove iniziare**](#da-dove-iniziare)
     - [**Relazioni tra i contenuti**](#relazioni-tra-i-contenuti)
     - [**Personalizzazione**](#personalizzazione)
-    - [**Servizi esterni**](#servizi-esterni)
+    - [**Servizi online e servizi esterni**](#servizi-online-e-servizi-esterni)
     - [**La community di riferimento**](#la-community-di-riferimento)
     - [**Domande frequenti**](#domande-frequenti)
     - [**Bootstrap Italia**](#bootstrap-italia)
   - [**Installazione e supporto**](#installazione-e-supporto)
     - [**Come scaricare il tema**](#come-scaricare-il-tema)
     - [Come inserire il tema all'interno di un'installazione WordPress](#come-inserire-il-tema-allinterno-di-uninstallazione-wordpress)
+    - [Come creare lo zip del tema](#come-creare-lo-zip-del-tema)
     - [Aggiornamento libreria Bootstrap Italia](#aggiornamento-libreria-bootstrap-italia)
     - [Come abilitare il tema](#come-abilitare-il-tema)
     - [**Supporto tecnico ed editoriale**](#supporto-tecnico-ed-editoriale)
@@ -125,26 +126,37 @@ Cliccando su `Configurazione`, è possibile definire:
 
 - **Configurazione Ente**: le impostazioni di base, come il nome, lo stemma, il link all'amministrazione afferente;
 - **Dati fiscali e di contatto**: indirizzo, dati fiscali e di contatto che verranno riportati in modo particolare nel footer;
-- **Bootstrap Italia**: scheda per personalizzazione libreria bootstrap;
-- **Avvisi in home**: messaggi di allerta o informazione prioritari e straordinari;
-- **Home Page**: i contenuti e gli argomenti in evidenza in homepage;
+- **Grafica**: scheda per personalizzazione libreria bootstrap;
+- **Avvisi di allerta**: messaggi di allerta o informazione prioritari e straordinari;
+- **Home Page**: le sezioni della homepage, il loro ordine e i dati di ciascuna. Alcune sezioni, come Notizie ed Eventi, si possono aggiungere più volte. I siti tematici e i contenuti nella card di un argomento si scelgono nella pagina di modifica dell'argomento;
 - **Socialmedia**: i link ai canali social, che compariranno nell'header e nel footer;
 - **Footer**: i link alla privacy policy e alla media policy;
 - **Amministrazione**: i contenuti in evidenza nella pagina Amministrazione;
 - **Novità**: i contenuti e gli argomenti in evidenza nella pagina Novità;
-- **Servizi**: i contenuti in evidenza nella pagina Servizi;
+- **Servizi**: i contenuti in evidenza nella pagina Servizi, la prenotazione degli appuntamenti, la richiesta di assistenza, le notifiche email e il report delle valutazioni;
 - **Documenti e Dati**: i contenuti, i siti tematici e gli argomenti in evidenza nella pagina Documenti e Dati;
 - **Vivere l'Ente**: i contenuti in evidenza nella pagina Vivere l'Ente;
 - **Luoghi**: configurazione della pagina Luoghi;
+- **Eventi**: configurazione della pagina Eventi;
 - **Argomenti**: gli argomenti in evidenza nella pagina Argomenti;
 - **Link Utili**: i link utili che compaiono in homepage nella sezione di ricerca;
 - **Ricerca**: i contenuti suggeriti nella pagina di ricerca globale.
 
 È possibile personalizzare i colori del sito, tramite file CSS. Invece di modificare il file css originale del tema, si consiglia di creare un file CSS in sovrascrittura (esempio: comini-custom.css) che contiene la personalizzazione dei colori. In questo modo, le modifiche verranno mantenute nel tempo con gli aggiornamenti del tema.
 
-### **Servizi esterni**
+### **Servizi online e servizi esterni**
 
-Il tema Wordpress è realizzato per supportare il collegamento a API esterne per quel che concerne le funzionalità di valutazione, prenotazione appuntamento e richiesta di assistenza. Ogni amministrazione dovrà quindi provvedere ad integrare i form forniti con il tema con un servizio esterno realizzato a propria discrezione andando a modificare i file che andremo ad elencare di seguito. Per l'effettivo inserimento dei file all'interno del progetto si può agire in due modi
+Il tema gestisce direttamente nel sito le valutazioni, la prenotazione degli appuntamenti e la richiesta di assistenza. Da `Configurazione > Servizi` è possibile:
+
+- gestire in amministrazione gli appuntamenti e le richieste di assistenza;
+- indicare gli indirizzi che ricevono una email per ogni nuovo appuntamento o richiesta di assistenza, e inviare un riepilogo al cittadino;
+- ricevere un report delle valutazioni giornaliero, settimanale o mensile.
+
+Gli orari prenotabili si impostano nella scheda di ogni unità organizzativa. Per notifiche e report il sito deve poter inviare email.
+
+I moduli sono protetti da un captcha interno, che non usa servizi esterni.
+
+In alternativa è possibile collegare un servizio esterno. Per gli appuntamenti bastano i filtri descritti di seguito, da usare in un plugin. Per valutazione e richiesta di assistenza occorre modificare i file indicati di seguito, in uno di questi due modi:
 
 - se vogliamo che i file siano minificati per un incremento delle performance del sito è necessario avviare un processo di build tramite `npm` dopo la modifica del file, come verrà descritto in seguito. Assicurarsi di aver installato [Node.js](https://nodejs.org/it/download/) almeno della versione 16.x e installato le dipendenze con il comando
 
@@ -180,7 +192,27 @@ Il file da modificare per integrare un servizio esterno si trova all'interno del
 
 **_Prenotazione appuntamento_**
 
-Per funzionare correttamente, la chiamata che restituisce le date disponibili dovrà rispettare il seguente formato:
+Per collegare un servizio esterno non serve modificare il tema: un plugin può usare due filtri.
+
+- `dci_appuntamenti_disponibili` fornisce gli orari liberi di un ufficio in un mese, al posto di quelli calcolati dal tema;
+- `dci_prenota_appuntamento` riceve i dati della prenotazione prima del salvataggio nel sito e può rifiutarla.
+
+```php
+add_filter( 'dci_appuntamenti_disponibili', function ( $orari, $ufficio_id, $mese ) {
+    // $mese è nel formato "2022-07"
+    return mio_servizio_orari( $ufficio_id, $mese );
+}, 10, 3 );
+
+add_filter( 'dci_prenota_appuntamento', function ( $esito, $dati ) {
+    if ( ! mio_servizio_prenota( $dati ) ) {
+        // il messaggio viene mostrato all'utente
+        return new WP_Error( 'non_riuscita', 'Prenotazione non riuscita. Riprova più tardi.' );
+    }
+    return $esito;
+}, 10, 2 );
+```
+
+Il primo filtro restituisce un array PHP con questa struttura, qui mostrata in JSON:
 
 ```json
 [
@@ -199,38 +231,7 @@ Per funzionare correttamente, la chiamata che restituisce le date disponibili do
 ]
 ```
 
-Al termine della procedura per la prenotazione viene creato un payload nel seguente formato:
-
-```json
-{
-  "office": {
-    "id": "117",
-    "name": "Ufficio segreteria"
-  },
-  "place": {
-    "nome": "Casa di riposo 1",
-    "indirizzo": "Via Roma 1",
-    "apertura": "lun, mar, mer 10:00 -12:00",
-    "id": "id-luogo-123"
-  },
-  "appointment": {
-    "startDate": "2022-07-04T09:00",
-    "endDate": "2022-07-04T09:45"
-  },
-  "service": {
-    "id": "101",
-    "name": "Appuntamento per richiesta cartella clinica"
-  },
-  "moreDetails": "Dettagli aggiuntivi",
-  "name": "Mario",
-  "surname": "Rossi",
-  "email": "mario.rossi@mail.com"
-}
-```
-
-Il file da mofificare per integrare un servizio esterno si trova all'interno della cartella del tema in:
-
-- `assets-src > js > booking.js `.
+Il secondo filtro riceve in `$dati` un array con le chiavi `ufficio_id`, `inizio`, `fine`, `sede`, `servizio`, `nome`, `cognome`, `email` e `dettagli`.
 
 **_Richiesta di assistenza_**
 
@@ -249,7 +250,7 @@ Al termine della richiesta assistenza viene creato un payload nel seguente forma
 }
 ```
 
-Il file da mofificare per integrare un servizio esterno si trova all'interno della cartella del tema in:
+Il file da modificare per integrare un servizio esterno si trova all'interno della cartella del tema in:
 
 - `assets-src > js > assistenza.js `.
 
@@ -320,6 +321,16 @@ Una volta scaricato il repository, inserisci la cartella all'interno del progett
 Se il tema viene scaricato come file `.zip` puoi estrarre l'archivio e inserirlo allo stesso percorso oppure caricare direttamente il file `.zip` da backoffice al seguente percorso:
 
 - `Aspetto > Temi > Aggiungi nuovo > Carica tema` (o apri la seguente url: {{host}}/wp-admin/theme-install.php).
+
+### Come creare lo zip del tema
+
+Per creare un file `.zip` da caricare in WordPress esegui il seguente comando nella cartella del progetto:
+
+```
+git archive --format=zip --prefix=design-esa-wordpress-theme/ -o ../design-esa-wordpress-theme.zip HEAD
+```
+
+Lo zip viene creato fuori dalla cartella del progetto, accanto a essa, e contiene solo i file dell'ultimo commit. Se esiste già, viene sovrascritto. Per una versione precisa sostituisci `HEAD` con il suo tag, ad esempio `v1.12.8.6`.
 
 ### Aggiornamento libreria Bootstrap Italia
 

@@ -1,9 +1,4 @@
 jQuery( document ).ready(function() {	
-	// Home: una scheda in evidenza nuova eredita i campi nascosti di quella copiata
-	jQuery(document).on('cmb2_add_row', function(event, newRow) {
-		jQuery(newRow).find('select[name$="[tipo_evidenza]"]').trigger('change');
-	});
-
 	// Home: l'intestazione di ogni riga riporta la sezione scelta e il suo titolo
 	var $sezioni = jQuery('.cmb-repeatable-group[data-groupid="home_sezioni"]');
 

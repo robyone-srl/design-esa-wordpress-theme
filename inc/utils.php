@@ -1457,6 +1457,68 @@ function dci_get_default_home_sections(){
 }
 
 /**
+ * Vecchia home: da eliminare, vedi dci_converti_home_sezioni().
+ * Schede della vecchia opzione "schede_evidenza", escluse quelle scadute.
+ * @return string[] ID di contenuti e termini nel formato "id|tassonomia"
+ */
+function dci_get_vecchie_schede_evidenza() {
+    $schede = [];
+
+    foreach (dci_get_option('schede_evidenza', 'homepage') ?: [] as $scheda) {
+        $scadenza = strtotime($scheda['expiration'] ?? '');
+        if ($scadenza && $scadenza <= time()) continue;
+
+        $tipo = $scheda['tipo_evidenza'] ?? '';
+        if ($tipo === 'content' && !empty($scheda['contenuto_evidenza'][0])) {
+            $schede[] = (string) $scheda['contenuto_evidenza'][0];
+        } elseif ($tipo === 'taxonomy_term' && !empty($scheda['termine_evidenza'])) {
+            $termine = get_term((int) $scheda['termine_evidenza']);
+            if ($termine instanceof WP_Term) $schede[] = $termine->term_id . '|' . $termine->taxonomy;
+        }
+    }
+
+    return $schede;
+}
+
+/**
+ * Vecchia home: da eliminare, vedi dci_converti_home_sezioni().
+ * Argomenti scelti nelle vecchie opzioni della home.
+ * @return array 'argomenti' e 'argomenti_altri' (ID)
+ */
+function dci_get_vecchi_argomenti() {
+    $argomenti = [];
+
+    foreach ([1, 2, 3] as $n) {
+        $card = dci_get_option('argomenti_evidenziati_' . $n, 'homepage')[0] ?? [];
+        $argomento = get_term_by('slug', $card['argomento_' . $n . '_argomento'] ?? '', 'argomenti');
+        if ($argomento) $argomenti[] = (string) $argomento->term_id;
+    }
+
+    return ['argomenti' => $argomenti, 'argomenti_altri' => dci_get_option('argomenti_altri', 'homepage') ?: ''];
+}
+
+/**
+ * Contenuti della card di un argomento: quelli scelti nell'argomento o, se non c'è nessuna scelta, i 3 più recenti.
+ * @param int $argomento_id
+ * @return array 'siti' e 'contenuti' (ID)
+ */
+function dci_get_card_argomento($argomento_id) {
+    $siti = array_filter(dci_get_term_meta('siti_card', 'dci_term_', $argomento_id) ?: [], 'get_post_status');
+    $contenuti = array_filter(dci_get_term_meta('contenuti_card', 'dci_term_', $argomento_id) ?: [], 'get_post_status');
+
+    if (!$siti && !$contenuti) {
+        $contenuti = get_posts([
+            'post_type'      => array_diff(dci_get_sercheable_tipologie(), ['sito_tematico']),
+            'posts_per_page' => 3,
+            'fields'         => 'ids',
+            'tax_query'      => [['taxonomy' => 'argomenti', 'terms' => $argomento_id]],
+        ]);
+    }
+
+    return ['siti' => $siti, 'contenuti' => $contenuti];
+}
+
+/**
  * Sezioni della home, nell'ordine in cui vanno mostrate.
  * Finché il nuovo elenco non viene salvato, le righe sono ricavate dalle vecchie opzioni.
  * @return array[]
@@ -1467,7 +1529,25 @@ function dci_get_home_sezioni() {
     });
 
     if ($sezioni) {
-        return array_values($sezioni);
+        $sezioni = array_values($sezioni);
+
+        // Vecchia home: da eliminare, vedi dci_converti_home_sezioni().
+        // Elenco salvato quando questi dati erano ancora fuori dalle righe.
+        // shortcut: tornano i vecchi dati anche svuotando tutte le righe di quel tipo; per nasconderli si toglie la sezione
+        $vecchi_dati = [
+            'contenuti-evidenza' => ['schede' => dci_get_vecchie_schede_evidenza()],
+            'argomenti' => dci_get_vecchi_argomenti(),
+        ];
+        foreach ($vecchi_dati as $nome => $dati) {
+            $righe = array_filter($sezioni, fn($sezione) => $sezione['sezione'] === $nome);
+            $compilate = array_filter($righe, fn($riga) => array_filter(array_intersect_key($riga, $dati)));
+            if ($righe && !$compilate) {
+                $prima = array_key_first($righe);
+                $sezioni[$prima] = array_merge($sezioni[$prima], $dati);
+            }
+        }
+
+        return $sezioni;
     }
 
     $hero = function ($prefisso) {
@@ -1482,6 +1562,7 @@ function dci_get_home_sezioni() {
         ];
     };
 
+    // Vecchia home: da eliminare, vedi dci_converti_home_sezioni().
     // Per ogni sezione, i campi della riga e le vecchie opzioni da cui ricavarli
     $vecchie_opzioni = [
         'hero' => $hero('hero_'),
@@ -1510,6 +1591,14 @@ function dci_get_home_sezioni() {
             $sezione[$campo] = dci_get_option($opzione, 'homepage') ?: '';
         }
 
+        if ($nome === 'contenuti-evidenza') {
+            $sezione['schede'] = dci_get_vecchie_schede_evidenza();
+        }
+
+        if ($nome === 'argomenti') {
+            $sezione += dci_get_vecchi_argomenti();
+        }
+
         if ($nome === 'notizie') {
             $evidenziata = $sezione['notizia_evidenziata'];
             $sezione['notizia_evidenziata'] = is_array($evidenziata) ? reset($evidenziata) : '';
@@ -1522,6 +1611,40 @@ function dci_get_home_sezioni() {
 
 // La pagina di configurazione mostra le stesse righe usate dalla home, anche prima del primo salvataggio.
 add_filter('cmb2_override_home_sezioni_meta_value', 'dci_get_home_sezioni', 10, 0);
+
+/**
+ * Salva una sola volta in "home_sezioni" le righe ricavate dalle vecchie opzioni della home.
+ * Le vecchie opzioni restano nel database.
+ *
+ * PULIZIA DELLA VECCHIA HOME, in una versione successiva a quella che introduce questa conversione.
+ * Prima: aggiornare e aprire almeno una volta tutti i siti, poi controllare su ognuno che le opzioni
+ * "dci_home_sezioni_convertite" e "dci_card_argomenti_copiate" valgano 1.
+ * Poi eliminare:
+ *  1. qui: questa funzione, dci_get_vecchie_schede_evidenza(), dci_get_vecchi_argomenti() e, in dci_get_home_sezioni(),
+ *     il recupero di $vecchi_dati, $hero, $vecchie_opzioni e la lettura di "home_sections".
+ *     Restano dci_get_default_home_sections(), usata dai siti nuovi, e il filtro cmb2_override_home_sezioni_meta_value;
+ *  2. inc/admin/tassonomie/tassonomia_argomenti.php: dci_copia_card_argomenti();
+ *  3. functions.php: la migrazione "evidenza" (riquadro, parametri dello script e gestore AJAX);
+ *  4. template-parts/common/assistenza-contatti.php: la lettura di "titolo_assistenza_e_contatti".
+ *     Le pagine diverse dalla home mostreranno sempre "Contatta l'Ente";
+ *  5. inc/cmb2.php: dci_get_multi_taxonomies_terms_options(), se non è usata dai temi child.
+ * Le vecchie voci nell'opzione "homepage" non danno fastidio: cancellarle solo dopo un backup.
+ */
+add_action('init', 'dci_converti_home_sezioni');
+function dci_converti_home_sezioni() {
+    if (get_option('dci_home_sezioni_convertite')) {
+        return;
+    }
+
+    // Un sito nuovo non ha niente da convertire e continua a usare le sezioni predefinite
+    $opzioni = get_option('homepage');
+    if ($opzioni && is_array($opzioni)) {
+        $opzioni['home_sezioni'] = dci_get_home_sezioni();
+        update_option('homepage', $opzioni);
+    }
+
+    update_option('dci_home_sezioni_convertite', 1);
+}
 
 /**
  * Contenuti di una sezione Notizie della home.
@@ -1542,14 +1665,9 @@ function dci_get_home_notizie($sezione) {
     $escluse = $evidenza ? [$evidenza->ID] : [];
 
     // Le notizie già visibili in "Contenuti in evidenza" non vanno ripetute.
-    if (in_array('contenuti-evidenza', array_column(dci_get_home_sezioni(), 'sezione'), true)) {
-        foreach (dci_get_option('schede_evidenza', 'homepage') ?: [] as $scheda) {
-            $scadenza = strtotime($scheda['expiration'] ?? '');
-            $scaduta = $scadenza && $scadenza <= time();
-
-            if (!$scaduta && ($scheda['tipo_evidenza'] ?? '') === 'content' && !empty($scheda['contenuto_evidenza'][0])) {
-                $escluse[] = $scheda['contenuto_evidenza'][0];
-            }
+    foreach (dci_get_home_sezioni() as $altra) {
+        if ($altra['sezione'] === 'contenuti-evidenza') {
+            $escluse = array_merge($escluse, array_filter(($altra['schede'] ?? []) ?: [], 'is_numeric'));
         }
     }
 

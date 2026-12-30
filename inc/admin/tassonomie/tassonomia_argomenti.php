@@ -87,6 +87,49 @@ function dci_register_taxonomy_metabox() {
         ],
         'default' => 'base'
     ) );
+    $cmb_term->add_field( array(
+        'id' => $prefix . 'siti_card',
+        'name' => __( 'Siti tematici nella card', 'design_comuni_italia' ),
+        'desc' => __( 'Siti tematici da mostrare nella card dell\'argomento in homepage' , 'design_comuni_italia' ),
+        'type' => 'pw_multiselect',
+        'options_cb' => 'dci_get_saved_post_options',
+        'attributes' => dci_get_ajax_search_attributes( array('sito_tematico') ),
+    ) );
+    $cmb_term->add_field( array(
+        'id' => $prefix . 'contenuti_card',
+        'name' => __( 'Contenuti nella card', 'design_comuni_italia' ),
+        'desc' => __( 'Contenuti da mostrare nella card dell\'argomento in homepage. Se non scegli né siti né contenuti, vengono mostrati i 3 contenuti più recenti dell\'argomento' , 'design_comuni_italia' ),
+        'type' => 'pw_multiselect',
+        'options_cb' => 'dci_get_saved_post_options',
+        'attributes' => dci_get_ajax_search_attributes( array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia') ),
+    ) );
+}
+
+/**
+ * Vecchia home: da eliminare, vedi dci_converti_home_sezioni().
+ * Copia una sola volta, dentro gli argomenti, i siti e i contenuti delle card prima scelti in Configurazione > Home Page
+ */
+add_action( 'init', 'dci_copia_card_argomenti' );
+function dci_copia_card_argomenti() {
+    if ( get_option( 'dci_card_argomenti_copiate' ) ) {
+        return;
+    }
+
+    foreach ( array( 1, 2, 3 ) as $n ) {
+        $card = dci_get_option( 'argomenti_evidenziati_' . $n, 'homepage' )[0] ?? array();
+        $argomento = get_term_by( 'slug', $card['argomento_' . $n . '_argomento'] ?? '', 'argomenti' );
+        if ( ! $argomento ) {
+            continue;
+        }
+
+        foreach ( array( 'siti', 'contenuti' ) as $campo ) {
+            if ( ! empty( $card['argomento_' . $n . '_' . $campo] ) ) {
+                add_term_meta( $argomento->term_id, 'dci_term_' . $campo . '_card', $card['argomento_' . $n . '_' . $campo], true );
+            }
+        }
+    }
+
+    update_option( 'dci_card_argomenti_copiate', 1 );
 }
 
 add_action('current_screen', 'dci_current_screen_callback');

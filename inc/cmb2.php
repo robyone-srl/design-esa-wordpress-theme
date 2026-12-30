@@ -96,7 +96,15 @@ function dci_get_post_option_label( $post ) {
 }
 
 /**
- * Opzioni di un campo con ricerca AJAX: solo i contenuti già salvati, gli altri arrivano dalla ricerca
+ * @param WP_Term $term
+ * @return string testo semplice, da proteggere quando si stampa in HTML
+ */
+function dci_get_term_option_label( $term ) {
+    return sprintf( '%s - %s', html_entity_decode( $term->name, ENT_QUOTES ), get_taxonomy( $term->taxonomy )->labels->name );
+}
+
+/**
+ * Opzioni di un campo con ricerca AJAX: solo i contenuti e i termini ("id|tassonomia") già salvati, gli altri arrivano dalla ricerca
  * @param CMB2_Field $field
  * @return array
  */
@@ -104,6 +112,14 @@ function dci_get_saved_post_options( $field ) {
     $options = array();
 
     foreach ( array_filter( (array) $field->value() ) as $id ) {
+        if ( strpos( $id, '|' ) !== false ) {
+            $term = get_term( (int) $id );
+            if ( $term instanceof WP_Term ) {
+                $options[ $id ] = esc_html( dci_get_term_option_label( $term ) );
+            }
+            continue;
+        }
+
         $post = get_post( $id );
         if ( $post && post_type_exists( $post->post_type ) ) {
             $options[ $post->ID ] = esc_html( dci_get_post_option_label( $post ) ); // CMB2 non protegge le etichette
@@ -116,13 +132,15 @@ function dci_get_saved_post_options( $field ) {
 /**
  * Attributi che attivano la ricerca AJAX di Select2 in un campo pw_select o pw_multiselect
  * @param string[] $post_types
+ * @param string[] $tassonomie se indicate, la ricerca include anche i loro termini
  * @return array
  */
-function dci_get_ajax_search_attributes( $post_types ) {
+function dci_get_ajax_search_attributes( $post_types, $tassonomie = array() ) {
     return array(
         'data-ajax--url' => add_query_arg( array(
             'action' => 'dci_cerca_contenuti',
             'tipi' => implode( ',', $post_types ),
+            'tassonomie' => implode( ',', $tassonomie ),
             '_ajax_nonce' => wp_create_nonce( 'dci_cerca_contenuti' ),
         ), admin_url( 'admin-ajax.php' ) ),
         'data-ajax--delay' => 250,
@@ -131,13 +149,14 @@ function dci_get_ajax_search_attributes( $post_types ) {
 
 /**
  * Ricerca AJAX dei contenuti per titolo, nel formato atteso da Select2.
- * Senza testo restituisce i più recenti.
+ * Senza testo restituisce i contenuti più recenti.
  */
 add_action( 'wp_ajax_dci_cerca_contenuti', 'dci_cerca_contenuti' );
 function dci_cerca_contenuti() {
     check_ajax_referer( 'dci_cerca_contenuti' );
 
-    if ( ! current_user_can( 'manage_theme_options' ) ) {
+    // edit_argomenti: la ricerca è usata anche nella modifica degli argomenti
+    if ( ! current_user_can( 'manage_theme_options' ) && ! current_user_can( 'edit_argomenti' ) ) {
         wp_send_json_error( null, 403 );
     }
 
@@ -150,17 +169,36 @@ function dci_cerca_contenuti() {
         wp_send_json_error( null, 400 );
     }
 
+    $testo = sanitize_text_field( wp_unslash( $_GET['q'] ?? '' ) );
+
+    $tassonomie = array_intersect(
+        explode( ',', sanitize_text_field( wp_unslash( $_GET['tassonomie'] ?? '' ) ) ),
+        array( 'categorie_servizio', 'tipi_evento', 'tipi_notizia', 'tipi_luogo', 'tipi_unita_organizzativa', 'tipi_incarico', 'argomenti', 'tipi_documento' )
+    );
+
+    $termini = $tassonomie && $testo !== '' ? get_terms( array(
+        'taxonomy'   => $tassonomie,
+        'name__like' => $testo,
+        'number'     => 20,
+        'hide_empty' => false,
+    ) ) : array();
+
     $posts = get_posts( array(
         'post_type'      => $post_types,
         'posts_per_page' => 20,
-        's'              => sanitize_text_field( wp_unslash( $_GET['q'] ?? '' ) ),
+        's'              => $testo,
         'search_columns' => array( 'post_title' ),
     ) );
 
     wp_send_json( array(
-        'results' => array_map( function ( $post ) {
-            return array( 'id' => $post->ID, 'text' => dci_get_post_option_label( $post ) );
-        }, $posts ),
+        'results' => array_merge(
+            array_map( function ( $term ) {
+                return array( 'id' => $term->term_id . '|' . $term->taxonomy, 'text' => dci_get_term_option_label( $term ) );
+            }, $termini ),
+            array_map( function ( $post ) {
+                return array( 'id' => $post->ID, 'text' => dci_get_post_option_label( $post ) );
+            }, $posts )
+        ),
     ) );
 }
 
@@ -238,6 +276,7 @@ function dci_get_terms_options( $taxonomy_name, $with_slug = false, $hide_empty 
 
 
 /**
+ * Vecchia home: da eliminare, vedi dci_converti_home_sezioni().
  * tutti i termini delle tassonomie indicate
  * @param $taxonomies_name
  * @param false $query_args

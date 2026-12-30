@@ -1,20 +1,8 @@
 <?php
-global $argomento_full, $count, $sito_tematico_id;
+global $sito_tematico_id;
 
-$argomento = get_term_by('slug', $argomento_full['argomento_'.$count.'_argomento'], 'argomenti');
-
-$icon = dci_get_term_meta('icona', "dci_term_", $argomento->term_id);
-
-$siti_tematici_id = [];
-$links = [];
-
-if (isset($argomento_full['argomento_'.$count.'_siti'])) {
-    $siti_tematici_id = $argomento_full['argomento_'.$count.'_siti'];
-}
-
-if (isset($argomento_full['argomento_'.$count.'_contenuti'])) {
-    $links = $argomento_full['argomento_'.$count.'_contenuti'];
-}
+$argomento = get_term($args['argomento_id'], 'argomenti');
+['siti' => $siti_tematici_id, 'contenuti' => $links] = dci_get_card_argomento($argomento->term_id);
 
 ?>
 
@@ -34,7 +22,7 @@ if (isset($argomento_full['argomento_'.$count.'_contenuti'])) {
         </p>
 
         <!-- siti tematici -->
-        <?php if($siti_tematici_id && is_array($siti_tematici_id) && count($siti_tematici_id) > 0) { 
+        <?php if($siti_tematici_id) { 
                     ?>
                         <p class="card-text pb-3"><?php echo count($siti_tematici_id) > 1 ? "Visita i siti:" : "Visita il sito:"; ?></p>
                     <?php 
@@ -45,7 +33,7 @@ if (isset($argomento_full['argomento_'.$count.'_contenuti'])) {
              } ?>
 
         <!-- links -->
-        <?php if(isset($links) && is_array($links) && count($links)) { ?>
+        <?php if($links) { ?>
         <div class="link-list-wrapper mt-4">
             <ul class="link-list">
                 <?php foreach ($links as $link_id) { 

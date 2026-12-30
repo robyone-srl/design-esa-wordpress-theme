@@ -2,34 +2,18 @@
 
 global $scheda;
 
-$schede_evidenza_opt = dci_get_option("schede_evidenza", "homepage");
-
-if($schede_evidenza_opt != null){
-
-$schede_evidenza = array();
-
-foreach($schede_evidenza_opt as $scheda_evidenza) {
-	$type = $scheda_evidenza['tipo_evidenza'] ?? '';
-
-    $expiration = strtotime($scheda_evidenza['expiration'] ?? '');
-    $now = strtotime("now");
-    if (($expiration != "") && ($expiration <= $now)) continue; 
-
-    if(($type == "content" && !empty($scheda_evidenza['contenuto_evidenza'])) || ($type == "taxonomy_term" && !empty($scheda_evidenza['termine_evidenza']))) {
-        $schede_evidenza[] = $scheda_evidenza;
-    }
-}
+$schede_evidenza = array_filter(($args['schede'] ?? []) ?: [], fn($id) => strpos($id, '|') === false ? get_post($id) : get_term((int) $id) instanceof WP_Term);
 
 if(count($schede_evidenza) > 0) {
 
 ?>
-<section id="contenuti-evidenza">
+<section id="contenuti-evidenza<?= $args['suffisso_id'] ?? '' ?>">
         <div class="section-content">
             <div class="section-muted pb-90 pb-lg-50 px-lg-5 pt-0">
                 <div class="container">
                     <div class="row row-title pt-5 pt-lg-60 pb-3">
                         <div class="col-12 d-lg-flex justify-content-between">
-                            <h2 id="contenuti_evidenza" class="mb-lg-0">In evidenza</h2>
+                            <h2 id="contenuti_evidenza<?= $args['suffisso_id'] ?? '' ?>" class="mb-lg-0"><?= esc_html(($args['titolo'] ?? '') ?: "In evidenza") ?></h2>
                         </div>
                     </div>
                     <div class="mb-2">
@@ -37,13 +21,11 @@ if(count($schede_evidenza) > 0) {
 <?php
 
     foreach($schede_evidenza as $scheda_evidenza):
-		$type = $scheda_evidenza['tipo_evidenza'];
-		
-		if($type == "content" && array_key_exists('contenuto_evidenza',$scheda_evidenza)) {
-			$scheda = $scheda_evidenza['contenuto_evidenza'][0];
+		if(strpos($scheda_evidenza, '|') === false) {
+			$scheda = $scheda_evidenza;
 			get_template_part("template-parts/home/scheda-evidenza");
-		} else if($type == "taxonomy_term" && array_key_exists('termine_evidenza',$scheda_evidenza)) {
-			$scheda = get_term($scheda_evidenza['termine_evidenza']);
+		} else {
+			$scheda = get_term((int) $scheda_evidenza);
 
 			if (!isset($title_level) || $title_level === null || trim($title_level) === '') {
 				$titleheading = "h3"; 
@@ -85,5 +67,4 @@ if(count($schede_evidenza) > 0) {
         </div>
     </section>
 <?php	
-}
 }?>

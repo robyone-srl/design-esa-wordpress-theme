@@ -33,7 +33,7 @@ function dci_register_pagina_home_options(){
     $sezioni_group_id = $home_options->add_field( array(
         'id' => $prefix . 'home_sezioni',
         'type' => 'group',
-        'desc' => __( 'Scegli quali sezioni mostrare nella home e in quale ordine. Le sezioni Hero, Notizie, Eventi, Siti tematici e Domande frequenti possono essere aggiunte più volte, ognuna con i propri dati; le altre vengono mostrate una volta sola.' , 'design_comuni_italia' ),
+        'desc' => __( 'Scegli quali sezioni mostrare nella home e in quale ordine. Le sezioni Hero, Notizie, Contenuti in evidenza, Eventi, Argomenti in evidenza, Siti tematici e Domande frequenti possono essere aggiunte più volte, ognuna con i propri dati; le altre vengono mostrate una volta sola.' , 'design_comuni_italia' ),
         'repeatable' => true,
         'options' => array(
             'group_title' => __( 'Sezione {#}', 'design_comuni_italia' ),
@@ -79,7 +79,7 @@ function dci_register_pagina_home_options(){
         'type' => 'text',
         'attributes' => array(
             'data-conditional-id' => $prefix . 'sezione',
-            'data-conditional-value' => 'hero hero-chi-siamo notizie calendario siti-tematici domande-frequenti assistenza-contatti',
+            'data-conditional-value' => 'hero hero-chi-siamo notizie contenuti-evidenza calendario argomenti siti-tematici domande-frequenti assistenza-contatti',
         ),
     ) );
 
@@ -252,237 +252,42 @@ function dci_register_pagina_home_options(){
         ) + dci_get_ajax_search_attributes( array('domanda_frequente') ),
     ) );
 
-    $home_options->add_field( array(
-        'id' => $prefix . 'contenuti_evidenziati_title',
-        'name'        => __( 'Sezione Contenuti in Evidenza', 'design_comuni_italia' ),
-        'desc' => __( 'Configurazione Contenuti in Evidenza.' , 'design_comuni_italia' ),
-        'type' => 'title',
-    ) );
-
-    
-    
-    /*
-    $home_options->add_field( array(
-		    'name'        => __('Schede in evidenza', 'design_comuni_italia'),
-		    'desc' => __( 'Definisci il contenuto delle Schede in evidenza' , 'design_comuni_italia' ),
-            'id' => $prefix . 'schede_evidenziate',
-            'type'    => 'custom_attached_posts',
-            'column'  => true, // Output in the admin post-listing as a custom column. https://github.com/CMB2/CMB2/wiki/Field-Parameters#column
-            'options' => array(
-                'show_thumbnails' => false, // Show thumbnails on the left
-                'filter_boxes'    => true, // Show a text box for filtering the results
-                'query_args'      => array(
-                    'posts_per_page' => -1,
-                    'post_type'      => array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia','dataset','page'),
-                ), // override the get_posts args
-            ),
-            'attributes' => array(
-                'data-max-items' => 6, //change the value here to how many posts may be attached.
-            ),
-        )
-    );
-    */
-	
-	$contents_group_id = $home_options->add_field( array(
-        'id'           => $prefix . 'schede_evidenza',
-        'type'        => 'group',
-        'desc' => __( 'Ogni scheda di contenuto o tassonomia (categoria, tipologia, argomento, ...) viene riportato nello spazio In evidenza nella pagina iniziale' , 'design_comuni_italia' ),
-		'before_group'     => '<div class="postbox cmb-row "><h3>Contenuti e voci in evidenza</h3></div>',
-        'repeatable'  => true,
-        'options'     => array(
-            'group_title'   => __( 'Evidenza {#}', 'design_comuni_italia' ),
-            'add_button'    => __( 'Aggiungi una scheda', 'design_comuni_italia' ),
-            'remove_button' => __( 'Rimuovi la scheda', 'design_comuni_italia' ),
-            'sortable'      => true,  // Allow changing the order of repeated groups.
-        ),
-    ) );
-	
-    $home_options->add_group_field( $contents_group_id, array(
-        'id' => $prefix . 'tipo_evidenza',
-        'name'        => __( 'Tipo di evidenza', 'design_comuni_italia' ),
-        'desc' => __( 'Scegli se scegliere un contenuto o un termine di tassonomia' , 'design_comuni_italia' ),
-        'type'    => 'select', // un radio perderebbe la scelta spostando le schede
-        'options' => array(
-            'content' => __( 'Contenuto', 'cmb2' ),
-            'taxonomy_term'   => __( 'Termine tassonomia', 'cmb2' ),
-        ),
-        'default' => 'content',
-    ) );
-
-    $home_options->add_group_field( $contents_group_id, array(
-        'id' => $prefix . 'termine_evidenza',
-        'name'        => __( 'Termine di tassonomie', 'design_comuni_italia' ),
-        'desc' => __( 'Puoi selezionare categorie, tipologie e altre liste da mettere in evidenza' , 'design_comuni_italia' ),
-        'type'    => 'pw_select',
-        'options' => dci_get_multi_taxonomies_terms_options(array('categorie_servizio', 'tipi_evento', 'tipi_notizia', 'tipi_luogo', 'tipi_unita_organizzativa', 'tipi_incarico', 'argomenti', 'tipi_documento')),
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'schede',
+        'name' => __( 'Schede in evidenza', 'design_comuni_italia' ),
+        'desc' => __( 'Cerca e seleziona contenuti (pagine, servizi, notizie, ...) e voci (categorie, tipologie, argomenti). Vengono mostrati nell\'ordine scelto' , 'design_comuni_italia' ),
+        'type' => 'pw_multiselect',
+        'options_cb' => 'dci_get_saved_post_options',
         'attributes' => array(
-			'data-conditional-id'    => $prefix.'tipo_evidenza',
-			'data-conditional-value' => "taxonomy_term",
+            'data-conditional-id' => $prefix . 'sezione',
+            'data-conditional-value' => 'contenuti-evidenza',
+        ) + dci_get_ajax_search_attributes(
+            array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia','dataset','page'),
+            array('categorie_servizio', 'tipi_evento', 'tipi_notizia', 'tipi_luogo', 'tipi_unita_organizzativa', 'tipi_incarico', 'argomenti', 'tipi_documento')
         ),
     ) );
-	
-    $home_options->add_group_field( $contents_group_id, array(
-       		'name'        => __('Contenuto', 'design_comuni_italia'),
-		    'desc' => __( 'Definisci il contenuto da mettere in evidenza' , 'design_comuni_italia' ),
-            'id' => $prefix . 'contenuto_evidenza',
-            'type'    => 'pw_multiselect',
-            'options_cb' => 'dci_get_saved_post_options',
-            'attributes' => array(
-                'data-maximum-selection-length' => 1,
-                'data-conditional-id'    => $prefix.'tipo_evidenza',
-                'data-conditional-value' => "content",
-            ) + dci_get_ajax_search_attributes( array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia','dataset','page') ),
-    ) );
-	
-    $home_options->add_group_field( $contents_group_id, array(
-        'id' => $prefix . 'expiration',
-        'name'        => __( 'Data fine', 'design_comuni_italia' ),
-        'type' => 'text_date',
-        'date_format' => 'd-m-Y',
-        'data-datepicker' => json_encode( array(
-            'yearRange' => '-100:+0',
-        ) ),
-    ) );
 
-	/*
-    $home_options->add_field( array(
-		    'name'        => __('Schede di contenuti in evidenza', 'design_comuni_italia'),
-		    'desc' => __( 'Definisci il contenuto delle Schede in evidenza' , 'design_comuni_italia' ),
-            'id' => $prefix . 'schede_evidenziate',
-            'type'    => 'custom_attached_posts',
-            'column'  => true, // Output in the admin post-listing as a custom column. https://github.com/CMB2/CMB2/wiki/Field-Parameters#column
-            'options' => array(
-                'show_thumbnails' => false, // Show thumbnails on the left
-                'filter_boxes'    => true, // Show a text box for filtering the results
-                'query_args'      => array(
-                    'posts_per_page' => -1,
-                    'post_type'      => array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia','dataset','page'),
-                ), // override the get_posts args
-            ),
-            'attributes' => array(
-                'data-max-items' => 6, //change the value here to how many posts may be attached.
-            ),
-        )
+    $solo_argomenti = array(
+        'data-conditional-id' => $prefix . 'sezione',
+        'data-conditional-value' => 'argomenti',
     );
-	*/
-    
-    //sezione Argomenti
-    $home_options->add_field( array(
-        'id' => $prefix . 'argomenti_title',
-        'name'        => __( 'Sezione Argomenti', 'design_comuni_italia' ),
-        'desc' => __( 'Gestione Argomenti mostrati in homepage.' , 'design_comuni_italia' ),
-        'type' => 'title',
+    $argomenti = dci_get_terms_options('argomenti');
+
+    $home_options->add_group_field( $sezioni_group_id, array(
+        'id' => $prefix . 'argomenti',
+        'name' => __( 'Argomenti in evidenza', 'design_comuni_italia' ),
+        'desc' => __( 'Argomenti da mostrare con una card. I siti tematici e i contenuti della card si scelgono nella pagina di modifica dell\'argomento' , 'design_comuni_italia' ),
+        'type' => 'pw_multiselect',
+        'options' => $argomenti,
+        'attributes' => $solo_argomenti,
     ) );
 
-    $argomenti_group_id = $home_options->add_field( array(
-        'id'           => $prefix . 'argomenti_evidenziati_1',
-        'type'        => 'group',
-        'name'        => 'Argomenti in evidenza',
-        'desc' => __( 'Definisci il contenuto delle Card degli argomenti' , 'design_comuni_italia' ),
-        'repeatable'  => false,
-        'options'     => array(
-            'group_title'   => __( 'Argomento 1: ', 'design_comuni_italia' ),
-            'closed' => true
-        ),
-    ) );
-    $home_options->add_group_field( $argomenti_group_id, array(
-        'id' => $prefix . 'argomento_1_argomento',
-        'name'        => __( 'Argomento', 'design_comuni_italia' ),
-        'desc' => __( 'Seleziona l\'Argomento' , 'design_comuni_italia' ),
-        'type' => 'taxonomy_select',
-        'taxonomy'=>'argomenti'
-    ) );
-    $home_options->add_group_field( $argomenti_group_id, array(
-        'id' => $prefix . 'argomento_1_siti',
-        'name'        => __( 'Siti Tematici ', 'design_comuni_italia' ),
-        'desc' => __( 'Selezionare i siti tematici da inserire nella Card' , 'design_comuni_italia' ),
-        'type'    => 'pw_multiselect',
-        'options' => dci_get_posts_options('sito_tematico'),
-    ) );
-    $home_options->add_group_field( $argomenti_group_id, array(
-            'name' => __('<h5>Selezione contenuti</h5>', 'design_comuni_italia'),
-            'desc' => __('Seleziona i contenuti da mostrare nella Card dell\'Argomento. ', 'design_comuni_italia'),
-            'id' => $prefix . 'argomento_1_contenuti',
-            'type'    => 'pw_multiselect',
-            'options_cb' => 'dci_get_saved_post_options',
-            'attributes' => dci_get_ajax_search_attributes( array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia') ),
-        )
-    );
-
-    $argomenti_group_id = $home_options->add_field( array(
-        'id'           => $prefix . 'argomenti_evidenziati_2',
-        'type'        => 'group',
-        'repeatable'  => false,
-        'options'     => array(
-            'group_title'   => __( 'Argomento 2: ', 'design_comuni_italia' ),
-            'closed' => true
-        ),
-    ) );
-    $home_options->add_group_field( $argomenti_group_id, array(
-        'id' => $prefix . 'argomento_2_argomento',
-        'name'        => __( 'Argomento', 'design_comuni_italia' ),
-        'desc' => __( 'Seleziona l\'Argomento' , 'design_comuni_italia' ),
-        'type' => 'taxonomy_select',
-        'taxonomy'=>'argomenti'
-    ) );
-    $home_options->add_group_field( $argomenti_group_id, array(
-        'id' => $prefix . 'argomento_2_siti',
-        'name'        => __( 'Siti Tematici ', 'design_comuni_italia' ),
-        'desc' => __( 'Selezionare i siti tematici da inserire nella Card' , 'design_comuni_italia' ),
-        'type'    => 'pw_multiselect',
-        'options' => dci_get_posts_options('sito_tematico'),
-    ) );
-    $home_options->add_group_field( $argomenti_group_id, array(
-            'name' => __('<h5>Selezione contenuti</h5>', 'design_comuni_italia'),
-            'desc' => __('Seleziona i contenuti da mostrare nella Card dell\'Argomento. ', 'design_comuni_italia'),
-            'id' => $prefix . 'argomento_2_contenuti',
-            'type'    => 'pw_multiselect',
-            'options_cb' => 'dci_get_saved_post_options',
-            'attributes' => dci_get_ajax_search_attributes( array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia') ),
-        )
-    );
-
-    $argomenti_group_id = $home_options->add_field( array(
-        'id'           => $prefix . 'argomenti_evidenziati_3',
-        'type'        => 'group',
-        'repeatable'  => false,
-        'options'     => array(
-            'group_title'   => __( 'Argomento 3: ', 'design_comuni_italia' ),
-            'closed' => true
-        ),
-    ) );
-    $home_options->add_group_field( $argomenti_group_id, array(
-        'id' => $prefix . 'argomento_3_argomento',
-        'name'        => __( 'Argomento', 'design_comuni_italia' ),
-        'desc' => __( 'Seleziona l\'Argomento' , 'design_comuni_italia' ),
-        'type' => 'taxonomy_select',
-        'taxonomy'=>'argomenti'
-    ) );
-    $home_options->add_group_field( $argomenti_group_id, array(
-        'id' => $prefix . 'argomento_3_siti',
-        'name'        => __( 'Siti Tematici', 'design_comuni_italia' ),
-        'desc' => __( 'Selezionare i siti tematici da inserire nella Card' , 'design_comuni_italia' ),
-        'type'    => 'pw_multiselect',
-        'options' => dci_get_posts_options('sito_tematico'),
-    ) );
-    $home_options->add_group_field( $argomenti_group_id, array(
-            'name' => __('<h5>Selezione contenuti</h5>', 'design_comuni_italia'),
-            'desc' => __('Seleziona i contenuti da mostrare nella Card dell\'Argomento. ', 'design_comuni_italia'),
-            'id' => $prefix . 'argomento_3_contenuti',
-            'type'    => 'pw_multiselect',
-            'options_cb' => 'dci_get_saved_post_options',
-            'attributes' => dci_get_ajax_search_attributes( array('evento','luogo','unita_organizzativa','documento_pubblico','servizio','notizia') ),
-        )
-    );
-
-    $home_options->add_field( array(
+    $home_options->add_group_field( $sezioni_group_id, array(
         'id' => $prefix . 'argomenti_altri',
-        'name'        => __( 'Altri argomenti', 'design_comuni_italia' ),
-        'desc' => __( 'Seleziona altri Argomenti per i quali compariranno link in homepage.' , 'design_comuni_italia' ),
-        'type'             => 'pw_multiselect',
-        'options' => dci_get_terms_options('argomenti'),
-        'show_option_none' => false,
-        'remove_default' => 'true',
+        'name' => __( 'Altri argomenti', 'design_comuni_italia' ),
+        'desc' => __( 'Argomenti da mostrare solo come link, sotto le card' , 'design_comuni_italia' ),
+        'type' => 'pw_multiselect',
+        'options' => $argomenti,
+        'attributes' => $solo_argomenti,
     ) );
-
 }

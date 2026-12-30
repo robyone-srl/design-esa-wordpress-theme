@@ -2,6 +2,7 @@
   $numero_verde = dci_get_option('numero_verde','contatti');
   $centralino_unico = dci_get_option('centralino_unico','contatti');
 
+  // Vecchia home: da eliminare, vedi dci_converti_home_sezioni().
   // Nella home il titolo è quello della riga; le altre pagine mantengono quello salvato prima dell'elenco di sezioni
   $titolo_assistenza_e_contatti = isset($args['sezione'])
     ? ($args['titolo'] ?? '')

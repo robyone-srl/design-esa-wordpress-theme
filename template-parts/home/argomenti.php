@@ -1,44 +1,25 @@
 <?php
-global $argomento_full, $count;
+$esiste = fn($id) => get_term((int) $id, 'argomenti') instanceof WP_Term;
 
-$argomenti_evidenza = array();
-$arg1 = dci_get_option('argomenti_evidenziati_1','homepage')[0] ?? null;
-if ($arg1) $argomenti_evidenza[1] = $arg1;
-
-$arg2 = dci_get_option('argomenti_evidenziati_2','homepage')[0] ?? null;
-if ($arg2) $argomenti_evidenza[2] = $arg2;
-
-$arg3 = dci_get_option('argomenti_evidenziati_3','homepage')[0] ?? null;
-if ($arg3) $argomenti_evidenza[3] = $arg3;
-
-$altri_argomenti = dci_get_option('argomenti_altri','homepage');
+$argomenti_evidenza = array_filter(($args['argomenti'] ?? []) ?: [], $esiste);
+$altri_argomenti = array_filter(($args['argomenti_altri'] ?? []) ?: [], $esiste);
 ?>
 
 <?php if ($argomenti_evidenza || $altri_argomenti) { ?>
-<section id="evidenza" class="evidence-section">
+<section id="evidenza<?= $args['suffisso_id'] ?? '' ?>" class="evidence-section">
     
 <?php if ($argomenti_evidenza) { ?>
 <div class="bg-primary pt-5 argomenti-titolo" style="<?php if (file_exists(get_stylesheet_directory() . '/assets/img/evidenza-header.png')) { ?>background-image: url('<?php echo esc_url(get_stylesheet_directory_uri()); ?>/assets/img/evidenza-header.png');<?php } else { ?>background-image: url('<?php echo esc_url(get_template_directory_uri()); ?>/assets/img/evidenza-header.png');<?php } ?>">
      <div class="container">
-		<h2 class="text-white title-xlarge mb-3">Argomenti in evidenza</h2>
+		<h2 class="text-white title-xlarge mb-3"><?= esc_html(($args['titolo'] ?? '') ?: "Argomenti in evidenza") ?></h2>
 	 </div>
 </div>
 
 <div class="container">
 	<div class="card-wrapper card-teaser-wrapper card-teaser-wrapper-equal card-teaser-block-3 card-overlapping-big">
-		<?php
-            if(is_array($argomenti_evidenza)) {
-                foreach ($argomenti_evidenza as $key => $argomento_full) {
-                    $count = $key;
-                    if ($argomento_full){
-                        $key_name = 'argomento_'.$count.'_argomento';
-
-                        if (isset($argomento_full[$key_name]) && $argomento_full[$key_name]) {
-                            get_template_part("template-parts/home/scheda-argomento");
-                        }
-                    }
-                } 
-        } ?>
+		<?php foreach ($argomenti_evidenza as $argomento_id) {
+			get_template_part("template-parts/home/scheda-argomento", null, ['argomento_id' => (int) $argomento_id]);
+		} ?>
     </div>
 </div>
 <?php } ?>
@@ -55,17 +36,16 @@ $altri_argomenti = dci_get_option('argomenti_altri','homepage');
                 </div>
                 <div class="col-lg-9">
                     <ul class="d-flex flex-wrap gap-1">
-                        <?php if (is_array($altri_argomenti)) {
-                            foreach ($altri_argomenti as $arg_id) {
-                                $argomento = get_term_by('term_taxonomy_id', $arg_id);
-                                $url = get_term_link(intval($arg_id),'argomenti');
+                        <?php foreach ($altri_argomenti as $arg_id) {
+                                $argomento = get_term((int) $arg_id, 'argomenti');
+                                $url = get_term_link($argomento);
                         ?>
                         <li>
                             <a href="<?php echo $url ?>" class="chip chip-simple">
                                 <span class="chip-label"><?php echo $argomento->name ?></span>
                             </a>
                         </li>
-                        <?php } } ?>
+                        <?php } ?>
                     </ul>
                 </div>
             </div>

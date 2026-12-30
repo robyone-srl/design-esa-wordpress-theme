@@ -28,7 +28,7 @@ function get_section($name, $args = [])
             get_template_part("template-parts/home/notizie", $args['visualizzazione_notizie'] ?? '', $args);
             break;
         case 'contenuti-evidenza':
-            get_template_part("template-parts/home/contenuti-evidenza");
+            get_template_part("template-parts/home/contenuti-evidenza", null, $args);
             break;
         case 'luoghi-evidenza':
             get_template_part("template-parts/vivere-ente/luoghi");
@@ -40,7 +40,7 @@ function get_section($name, $args = [])
             get_template_part("template-parts/home/calendario", $args['visualizzazione_eventi'] ?? '', $args);
             break;
         case 'argomenti':
-            get_template_part("template-parts/home/argomenti");
+            get_template_part("template-parts/home/argomenti", null, $args);
             break;
         case 'siti-tematici': 
             $container_css_class = "my-5";
@@ -83,7 +83,7 @@ get_header();
         $mostrate[$nome] = ($mostrate[$nome] ?? 0) + 1;
 
         // Si ripetono solo le sezioni con dati propri nella riga: le altre hanno un'unica configurazione
-        if ($mostrate[$nome] > 1 && !in_array($nome, ['hero', 'hero-chi-siamo', 'notizie', 'calendario', 'siti-tematici', 'domande-frequenti'], true)) continue;
+        if ($mostrate[$nome] > 1 && !in_array($nome, ['hero', 'hero-chi-siamo', 'notizie', 'contenuti-evidenza', 'calendario', 'argomenti', 'siti-tematici', 'domande-frequenti'], true)) continue;
 
         $sezione['suffisso_id'] = $mostrate[$nome] > 1 ? '-' . $mostrate[$nome] : '';
         get_section($nome, $sezione);
